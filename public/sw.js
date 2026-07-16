@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hks-cache-v2.1';
+const CACHE_NAME = 'hks-cache-v2.2';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -39,7 +39,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch Event - Stale-While-Revalidate strategy to prevent ERR_FAILED
+// Fetch Event - Stale-While-Revalidate with instant return & natural fallback
 self.addEventListener('fetch', (event) => {
   // Only handle GET requests from the same origin
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
@@ -48,36 +48,37 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      // Fetch fresh version in the background
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
-          return networkResponse;
-        })
-        .catch((err) => {
-          console.warn('[Service Worker] Network fetch failed:', err);
-          // Return undefined to let it fallback if cachedResponse is missing,
-          // but we handle navigation fallback below.
-        });
-
-      // If we have a cached version, serve it instantly! (Ensures offline works)
+      // If we have a cached version, serve it instantly! (Ensures instant loading)
       if (cachedResponse) {
+        // Fetch fresh version in the background to update the cache (Stale-While-Revalidate)
+        fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put(event.request, networkResponse);
+              });
+            }
+          })
+          .catch(() => {/* ignore background fetch failures */});
+
         return cachedResponse;
       }
 
-      // Otherwise, return the network fetch promise
-      return fetchPromise.then((res) => {
-        if (res) return res;
-        
+      // Otherwise, fetch from the network directly and throw error naturally if it fails
+      return fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return networkResponse;
+      }).catch((err) => {
         // Navigation fallback for offline startup
         if (event.request.mode === 'navigate') {
           return caches.match('./') || caches.match('index.html');
         }
+        throw err; // Let it fail naturally with browser offline state instead of ERR_FAILED
       });
     })
   );
