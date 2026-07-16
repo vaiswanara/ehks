@@ -273,19 +273,59 @@ export default function App() {
     }
   };
 
-  const togglePlaybackSpeed = () => {
-    let nextSpeed = 1.0;
-    if (audioSpeed === 1.0) {
-      nextSpeed = 0.8;
-    } else if (audioSpeed === 0.8) {
-      nextSpeed = 0.6;
-    } else {
-      nextSpeed = 1.0;
-    }
+  const handleSpeedIncrease = () => {
+    const nextSpeed = Math.min(1.5, parseFloat((audioSpeed + 0.1).toFixed(1)));
     setAudioSpeed(nextSpeed);
     if (audioRef.current) {
       audioRef.current.playbackRate = nextSpeed;
     }
+  };
+
+  const handleSpeedDecrease = () => {
+    const nextSpeed = Math.max(0.5, parseFloat((audioSpeed - 0.1).toFixed(1)));
+    setAudioSpeed(nextSpeed);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = nextSpeed;
+    }
+  };
+
+  const handleShlokaClick = (label) => {
+    if (!hasAudio || audioTimestamps.length === 0) return;
+    
+    const stamp = audioTimestamps.find(t => t.label === label);
+    if (!stamp) return;
+    
+    const targetTime = stamp.start;
+    
+    if (!audioRef.current) {
+      const audio = new Audio(`./audio/${selectedSandhiId}.m4a`);
+      audioRef.current = audio;
+      
+      audio.addEventListener('timeupdate', () => {
+        setAudioTime(audio.currentTime);
+      });
+      
+      audio.addEventListener('loadedmetadata', () => {
+        setAudioDuration(audio.duration);
+      });
+      
+      audio.addEventListener('ended', () => {
+        setIsAudioPlaying(false);
+        setActiveShlokaLabel(null);
+      });
+    }
+    
+    audioRef.current.playbackRate = audioSpeed;
+    audioRef.current.currentTime = targetTime;
+    setAudioTime(targetTime);
+    
+    audioRef.current.play()
+      .then(() => {
+        setIsAudioPlaying(true);
+      })
+      .catch(err => {
+        console.error('Playback failed on shloka click:', err);
+      });
   };
 
   const formatTime = (secs) => {
@@ -740,7 +780,7 @@ export default function App() {
               {currentSandhiData.preface.length > 0 && (
                 <div className={`preface-no-card shloka-active-block ${activeShlokaLabel === 0 ? 'active-highlight' : ''}`} data-label="0">
                   <div className="preface-label-badge">{t.preface}</div>
-                  <div className="shloka-lines">
+                  <div className="shloka-lines clickable-audio-shloka" onClick={() => handleShlokaClick(0)}>
                     {currentSandhiData.preface.map((line, idx) => (
                       <div key={idx} className="shloka-line">{line}</div>
                     ))}
@@ -766,7 +806,7 @@ export default function App() {
                           data-label={shloka.id}
                         >
                           {/* Shloka Text Lines with Inline Bookmark */}
-                          <div className="shloka-lines">
+                          <div className="shloka-lines clickable-audio-shloka" onClick={() => handleShlokaClick(shloka.id)}>
                             {shloka.lines.map((line, lIdx) => {
                               const isLastLine = lIdx === shloka.lines.length - 1;
                               return (
@@ -775,7 +815,10 @@ export default function App() {
                                   {isLastLine && (
                                     <button 
                                       className={`shloka-inline-favorite-btn ${isBookmarked ? 'bookmarked' : ''}`}
-                                      onClick={() => handleBookmarkToggle(shloka)}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleBookmarkToggle(shloka);
+                                      }}
                                       title={isBookmarked ? "Remove Bookmark" : "Add Bookmark"}
                                     >
                                       {isBookmarked ? '♥' : '♡'}
@@ -921,13 +964,25 @@ export default function App() {
             </div>
             
             <div className="audio-speed-btn-container">
-              <button 
-                className="audio-control-btn speed-btn"
-                onClick={togglePlaybackSpeed}
-                title="Toggle Speed (0.6x, 0.8x, 1.0x)"
-              >
-                {audioSpeed === 1.0 ? '1.0x (Normal)' : `${audioSpeed}x`}
-              </button>
+              <div className="speed-control-group">
+                <button 
+                  className="speed-step-btn" 
+                  onClick={handleSpeedDecrease}
+                  disabled={audioSpeed <= 0.5}
+                  title="Decrease Speed"
+                >
+                  -
+                </button>
+                <span className="speed-display-text">{audioSpeed.toFixed(1)}x</span>
+                <button 
+                  className="speed-step-btn" 
+                  onClick={handleSpeedIncrease}
+                  disabled={audioSpeed >= 1.5}
+                  title="Increase Speed"
+                >
+                  +
+                </button>
+              </div>
             </div>
           </div>
         </div>

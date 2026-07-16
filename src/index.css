@@ -1594,7 +1594,7 @@ body {
 
 .active-highlight .shloka-line {
   font-weight: 600;
-  color: var(--gold-dark, #a37c3f);
+  color: #E53935 !important; /* Beautiful red color in light mode */
 }
 
 .dark-theme .active-highlight {
@@ -1602,7 +1602,63 @@ body {
 }
 
 .dark-theme .active-highlight .shloka-line {
-  color: #ffdf9e;
+  color: #FF5252 !important; /* Glowing coral red in dark mode */
+}
+
+.clickable-audio-shloka {
+  cursor: pointer;
+}
+
+/* Playback Speed +/- Controls Styling */
+.speed-control-group {
+  display: flex;
+  align-items: center;
+  background: var(--border-color);
+  border-radius: 20px;
+  padding: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.dark-theme .speed-control-group {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.speed-step-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.1rem;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.speed-step-btn:hover:not(:disabled) {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.dark-theme .speed-step-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.speed-step-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.speed-display-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-width: 38px;
+  text-align: center;
+  color: var(--text-primary);
 }
 
 @media (max-width: 768px) {
