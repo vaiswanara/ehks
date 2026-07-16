@@ -381,7 +381,7 @@ export default function App() {
   // Reset audio playback on view changes
   useEffect(() => {
     stopAndResetAudio();
-  }, [selectedSandhiId, showHome, showBookmarks]);
+  }, [showHome, showBookmarks]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -505,12 +505,15 @@ export default function App() {
     }
   }, [language, sandhis]);
 
-  // Fetch current Sandhi Markdown Content
+  // Fetch current Sandhi Markdown Content & Audio config
   useEffect(() => {
     if (sandhis.length === 0) return;
     
     const activeSandhi = sandhis.find(s => s.id === selectedSandhiId);
     if (!activeSandhi) return;
+    
+    // Reset audio state immediately to prevent layout flashes
+    stopAndResetAudio();
     
     setLoading(true);
     setErrorLoadingSandhi(false);
@@ -536,21 +539,27 @@ export default function App() {
         setLoading(false);
       });
 
-    // Check and load audio labels if they exist
-    fetch(`./audio/${selectedSandhiId}.txt`)
-      .then(res => {
-        if (!res.ok) throw new Error('No audio');
-        return res.text();
-      })
-      .then(tsvText => {
-        const parsed = parseLabels(tsvText);
-        setAudioTimestamps(parsed);
-        setHasAudio(true);
-      })
-      .catch(() => {
-        setHasAudio(false);
-        setAudioTimestamps([]);
-      });
+    // Check JSON configuration for audio availability
+    if (activeSandhi.hasAudio) {
+      fetch(`./audio/${selectedSandhiId}.txt`)
+        .then(res => {
+          if (!res.ok) throw new Error('No audio');
+          return res.text();
+        })
+        .then(tsvText => {
+          const parsed = parseLabels(tsvText);
+          setAudioTimestamps(parsed);
+          setHasAudio(true);
+        })
+        .catch((err) => {
+          console.error('Failed to load audio labels:', err);
+          setHasAudio(false);
+          setAudioTimestamps([]);
+        });
+    } else {
+      setHasAudio(false);
+      setAudioTimestamps([]);
+    }
   }, [selectedSandhiId, language, sandhis]);
 
   // Helper to load and index all shlokas for Search function
