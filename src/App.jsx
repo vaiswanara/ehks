@@ -197,6 +197,159 @@ export default function App() {
   // Toast Feedback State
   const [toastMessage, setToastMessage] = useState('');
 
+  // Audio Player States
+  const audioRef = useRef(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [audioSpeed, setAudioSpeed] = useState(1.0);
+  const [hasAudio, setHasAudio] = useState(false);
+  const [audioTimestamps, setAudioTimestamps] = useState([]);
+  const [activeShlokaLabel, setActiveShlokaLabel] = useState(null);
+
+  // Parse TSV label timestamps from Audacity
+  const parseLabels = (tsvText) => {
+    const lines = tsvText.split('\n');
+    const timestamps = [];
+    for (let line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const parts = trimmed.split(/\s+/);
+      if (parts.length >= 3) {
+        const start = parseFloat(parts[0]);
+        const label = parseInt(parts[2], 10);
+        if (!isNaN(start) && !isNaN(label)) {
+          timestamps.push({ start, label });
+        }
+      }
+    }
+    return timestamps.sort((a, b) => a.start - b.start);
+  };
+
+  const handlePlayPause = () => {
+    if (!audioRef.current) {
+      const audio = new Audio(`./audio/${selectedSandhiId}.m4a`);
+      audioRef.current = audio;
+      audio.playbackRate = audioSpeed;
+      
+      audio.addEventListener('timeupdate', () => {
+        setAudioTime(audio.currentTime);
+      });
+      
+      audio.addEventListener('loadedmetadata', () => {
+        setAudioDuration(audio.duration);
+      });
+      
+      audio.addEventListener('ended', () => {
+        setIsAudioPlaying(false);
+        setActiveShlokaLabel(null);
+      });
+      
+      audio.play().then(() => {
+        setIsAudioPlaying(true);
+      }).catch(err => {
+        console.error('Audio playback failed:', err);
+      });
+    } else {
+      if (isAudioPlaying) {
+        audioRef.current.pause();
+        setIsAudioPlaying(false);
+      } else {
+        audioRef.current.playbackRate = audioSpeed;
+        audioRef.current.play().then(() => {
+          setIsAudioPlaying(true);
+        }).catch(err => {
+          console.error('Audio playback failed:', err);
+        });
+      }
+    }
+  };
+
+  const handleSeek = (e) => {
+    const targetTime = parseFloat(e.target.value);
+    setAudioTime(targetTime);
+    if (audioRef.current) {
+      audioRef.current.currentTime = targetTime;
+    }
+  };
+
+  const togglePlaybackSpeed = () => {
+    let nextSpeed = 1.0;
+    if (audioSpeed === 1.0) {
+      nextSpeed = 0.8;
+    } else if (audioSpeed === 0.8) {
+      nextSpeed = 0.6;
+    } else {
+      nextSpeed = 1.0;
+    }
+    setAudioSpeed(nextSpeed);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = nextSpeed;
+    }
+  };
+
+  const formatTime = (secs) => {
+    if (isNaN(secs)) return '0:00';
+    const minutes = Math.floor(secs / 60);
+    const seconds = Math.floor(secs % 60);
+    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  };
+
+  const stopAndResetAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setIsAudioPlaying(false);
+    setAudioTime(0);
+    setAudioDuration(0);
+    setActiveShlokaLabel(null);
+  };
+
+  // Sync active shloka highlight based on playback currentTime
+  useEffect(() => {
+    if (audioTimestamps.length === 0) {
+      setActiveShlokaLabel(null);
+      return;
+    }
+    let active = null;
+    for (let i = 0; i < audioTimestamps.length; i++) {
+      if (audioTime >= audioTimestamps[i].start) {
+        active = audioTimestamps[i].label;
+      } else {
+        break;
+      }
+    }
+    setActiveShlokaLabel(active);
+  }, [audioTime, audioTimestamps]);
+
+  // Smooth scroll active shloka into view when highlight transitions
+  useEffect(() => {
+    if (activeShlokaLabel !== null) {
+      const activeEl = document.querySelector(`.shloka-active-block[data-label="${activeShlokaLabel}"]`);
+      if (activeEl) {
+        activeEl.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+      }
+    }
+  }, [activeShlokaLabel]);
+
+  // Reset audio playback on view changes
+  useEffect(() => {
+    stopAndResetAudio();
+  }, [selectedSandhiId, showHome, showBookmarks]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
+  }, []);
+
   // Apply Theme
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -320,6 +473,7 @@ export default function App() {
     setLoading(true);
     setErrorLoadingSandhi(false);
     
+    // Fetch Sandhi Markdown
     fetch(`./data/${language}/${activeSandhi.file}`)
       .then(res => {
         if (!res.ok) {
@@ -338,6 +492,22 @@ export default function App() {
         setCurrentSandhiData({ preface: [], shlokas: [] });
         setErrorLoadingSandhi(true);
         setLoading(false);
+      });
+
+    // Check and load audio labels if they exist
+    fetch(`./audio/${selectedSandhiId}.txt`)
+      .then(res => {
+        if (!res.ok) throw new Error('No audio');
+        return res.text();
+      })
+      .then(tsvText => {
+        const parsed = parseLabels(tsvText);
+        setAudioTimestamps(parsed);
+        setHasAudio(true);
+      })
+      .catch(() => {
+        setHasAudio(false);
+        setAudioTimestamps([]);
       });
   }, [selectedSandhiId, language, sandhis]);
 
@@ -568,7 +738,7 @@ export default function App() {
               </div>
 
               {currentSandhiData.preface.length > 0 && (
-                <div className="preface-no-card">
+                <div className={`preface-no-card shloka-active-block ${activeShlokaLabel === 0 ? 'active-highlight' : ''}`} data-label="0">
                   <div className="preface-label-badge">{t.preface}</div>
                   <div className="shloka-lines">
                     {currentSandhiData.preface.map((line, idx) => (
@@ -590,7 +760,11 @@ export default function App() {
                         b => b.sandhiId === selectedSandhiId && b.shlokaId === shloka.id
                       );
                       return (
-                        <div key={shloka.id} className="shloka-block no-card-block">
+                        <div 
+                          key={shloka.id} 
+                          className={`shloka-block no-card-block shloka-active-block ${activeShlokaLabel === shloka.id ? 'active-highlight' : ''}`}
+                          data-label={shloka.id}
+                        >
                           {/* Shloka Text Lines with Inline Bookmark */}
                           <div className="shloka-lines">
                             {shloka.lines.map((line, lIdx) => {
@@ -720,6 +894,44 @@ export default function App() {
           <label>{t.settings}</label>
         </button>
       </div>
+
+      {/* Floating Audio Player Bar */}
+      {hasAudio && !showHome && !showBookmarks && (
+        <div className="floating-audio-player">
+          <div className="audio-player-controls">
+            <button 
+              className="audio-control-btn play-pause-btn"
+              onClick={handlePlayPause}
+              title={isAudioPlaying ? 'Pause' : 'Play'}
+            >
+              {isAudioPlaying ? '⏸️' : '▶️'}
+            </button>
+            
+            <div className="audio-time-container">
+              <span className="audio-time-text">{formatTime(audioTime)}</span>
+              <input 
+                type="range"
+                className="audio-seek-slider"
+                min="0"
+                max={audioDuration || 100}
+                value={audioTime}
+                onChange={handleSeek}
+              />
+              <span className="audio-time-text">{formatTime(audioDuration)}</span>
+            </div>
+            
+            <div className="audio-speed-btn-container">
+              <button 
+                className="audio-control-btn speed-btn"
+                onClick={togglePlaybackSpeed}
+                title="Toggle Speed (0.6x, 0.8x, 1.0x)"
+              >
+                {audioSpeed === 1.0 ? '1.0x (Normal)' : `${audioSpeed}x`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast popup */}
       {toastMessage && (
