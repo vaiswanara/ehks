@@ -1459,4 +1459,9 @@ body {
   display: none;
 }
 
+/* Make spacing uniform above and below divider line in cardless layout */
+.no-card-block .shloka-lines {
+  margin-bottom: 0;
+}
+
 
