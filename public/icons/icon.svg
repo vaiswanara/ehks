@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <defs>
+    <radialGradient id="flameGrad" cx="50%" cy="50%" r="50%" fx="50%" fy="70%">
+      <stop offset="0%" stop-color="#FFF7C2"/>
+      <stop offset="40%" stop-color="#FFB300"/>
+      <stop offset="80%" stop-color="#FF3D00"/>
+      <stop offset="100%" stop-color="#FF3D00" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="baseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37"/>
+      <stop offset="50%" stop-color="#8B0000"/>
+      <stop offset="100%" stop-color="#5C1D24"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="100%" stop-color="#FFB300"/>
+    </linearGradient>
+  </defs>
+  <!-- Background circle for PWA icon -->
+  <circle cx="50" cy="50" r="48" fill="#FAF7F2" stroke="#5C1D24" stroke-width="2"/>
+  
+  <!-- Outer aura/glow -->
+  <circle cx="50" cy="40" r="22" fill="url(#flameGrad)" opacity="0.6"/>
+  
+  <!-- Diya Flame -->
+  <path d="M50,15 C55,30 62,38 62,48 C62,55 56,60 50,60 C44,60 38,55 38,48 C38,38 45,30 50,15 Z" fill="url(#goldGrad)"/>
+  <path d="M50,22 C53,32 58,38 58,46 C58,51 54,55 50,55 C46,55 42,51 42,46 C42,38 47,32 50,22 Z" fill="#FF3D00"/>
+  <path d="M50,30 C51.5,37 54,40 54,45 C54,48 52,50 50,50 C48,50 46,48 46,45 C46,40 48.5,37 50,30 Z" fill="#FFEB3B"/>
+
+  <!-- Diya Base -->
+  <path d="M22,58 C22,58 35,50 50,50 C65,50 78,58 78,58 C84,65 80,78 50,78 C20,78 16,65 22,58 Z" fill="url(#baseGrad)"/>
+  
+  <!-- Golden border pattern on the Diya -->
+  <path d="M26,60 Q50,53 74,60" fill="none" stroke="#FFE082" stroke-width="1.5" stroke-dasharray="2,2"/>
+  <circle cx="50" cy="65" r="4" fill="#FFE082"/>
+  <circle cx="38" cy="63" r="3" fill="#FFE082"/>
+  <circle cx="62" cy="63" r="3" fill="#FFE082"/>
+  <circle cx="28" cy="61" r="2" fill="#FFE082"/>
+  <circle cx="72" cy="61" r="2" fill="#FFE082"/>
+</svg>

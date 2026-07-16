@@ -1,0 +1,733 @@
+import React, { useState, useEffect } from 'react';
+import Header from './components/Header';
+import Sidebar from './components/Sidebar';
+import ShlokaCard from './components/ShlokaCard';
+import SearchModal from './components/SearchModal';
+import BookmarksView from './components/BookmarksView';
+import SettingsModal from './components/SettingsModal';
+import HomeScreen from './components/HomeScreen';
+
+const parseMarkdown = (markdownText) => {
+  if (!markdownText) return { preface: [], shlokas: [] };
+  
+  // Normalize line endings
+  const cleanText = markdownText.replace(/\r\n/g, '\n').trim();
+  
+  // Split by double newlines to separate preface and shlokas
+  const blocks = cleanText.split(/\n\n+/);
+  
+  if (blocks.length === 0) return { preface: [], shlokas: [] };
+  
+  const preface = [];
+  const shlokas = [];
+  
+  // Regex to detect if a block is a shloka (ends with ||number||)
+  const shlokaNumRegex = /\|\|\d+\|\|\s*$/;
+  
+  let startIndex = 0;
+  // If the first block is not a numbered shloka, treat it as a preface
+  if (!shlokaNumRegex.test(blocks[0])) {
+    preface.push(...blocks[0].split('\n').map(line => line.trim()));
+    startIndex = 1;
+  }
+  
+  for (let i = startIndex; i < blocks.length; i++) {
+    const block = blocks[i].trim();
+    if (!block) continue;
+    
+    const lines = block.split('\n').map(line => line.trim());
+    
+    // Extract shloka number from the last line (e.g. ||1||)
+    const lastLine = lines[lines.length - 1];
+    const match = lastLine.match(/\|\|(\d+)\|\|\s*$/);
+    
+    let shlokaId = shlokas.length + 1;
+    if (match) {
+      shlokaId = parseInt(match[1], 10);
+      // Remove the ||N|| suffix from the line text
+      lines[lines.length - 1] = lastLine.replace(/\|\|\d+\|\|\s*$/, '').trim();
+    }
+    
+    shlokas.push({
+      id: shlokaId,
+      lines: lines.filter(line => line.length > 0)
+    });
+  }
+  
+  return { preface, shlokas };
+};
+
+const uiTranslations = {
+  kn: {
+    appTitle: 'ಹರಿಕಥಾಮೃತಸಾರ',
+    sandhisList: 'ಸಂಧಿಗಳು',
+    menu: 'ಮೆನು',
+    search: 'ಹುಡುಕು',
+    bookmarks: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು',
+    settings: 'ಸಂಯೋಜನೆಗಳು',
+    preface: 'ಪೀಠಿಕೆ / PREFACE',
+    comingSoon: 'ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ',
+    comingSoonDesc: '"{title}" ಶ್ಲೋಕಗಳು ಸದ್ಯದಲ್ಲೇ ಲಭ್ಯವಾಗಲಿವೆ. ಧನ್ಯವಾದಗಳು!',
+    loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    scrollView: 'ಸ್ಕ್ರೋಲ್ ವ್ಯೂ',
+    focusMode: 'ಫೋಕಸ್ ಮೋಡ್',
+    sandhi: 'ಸಂಧಿ',
+    shloka: 'ಶ್ಲೋಕ',
+    toastCopied: 'ಶ್ಲೋಕ ನಕಲಿಸಲಾಗಿದೆ!',
+    toastCopyUnsupported: 'ನಕಲಿಸಲಾಗಿದೆ (ಹಂಚಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ)',
+    toastBookmarkAdded: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ!',
+    toastBookmarkRemoved: 'ಬುಕ್‌ಮಾರ್ಕ್‌ನಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ',
+    bookmarksTitle: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು',
+    bookmarksSub: 'ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಶ್ಲೋಕಗಳನ್ನು ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.'
+  },
+  te: {
+    appTitle: 'హరి కథామృతసార',
+    sandhisList: 'సంధులు',
+    menu: 'మెనూ',
+    search: 'వెతుకు',
+    bookmarks: 'బుక్‌మార్క్స్',
+    settings: 'సెట్టింగ్స్',
+    preface: 'పీఠిక / PREFACE',
+    comingSoon: 'త్వరలో అందుబాటులోకి వస్తుంది',
+    comingSoonDesc: '"{title}" శ్లోకాలు ప్రస్తుతం టైపింగ్ లో ఉన్నాయి. త్వరలో అప్‌డేట్ చేయబడుతుంది!',
+    loading: 'లోడ్ అవుతోంది...',
+    scrollView: 'స్క్రోల్ వ్యూ',
+    focusMode: 'ఫోకస్ మోడ్',
+    sandhi: 'సంధి',
+    shloka: 'శ్లోకం',
+    toastCopied: 'శ్లోకం కాపీ చేయబడింది!',
+    toastCopyUnsupported: 'కాపీ చేయబడింది (షేర్ సపోర్ట్ లేదు)',
+    toastBookmarkAdded: 'బుక్‌మార్క్‌లకు జోడించబడింది!',
+    toastBookmarkRemoved: 'బుక్‌మార్క్ తీసివేయబడింది',
+    bookmarksTitle: 'బుక్‌మార్క్స్',
+    bookmarksSub: 'మీరు కంఠస్థం చేయడానికి దాచుకున్న శ్లోకాలు ఇక్కడ ఉంటాయి.'
+  },
+  en: {
+    appTitle: 'Hari Kathaamruta Saara',
+    sandhisList: 'Sandhis',
+    menu: 'Menu',
+    search: 'Search',
+    bookmarks: 'Bookmarks',
+    settings: 'Settings',
+    preface: 'Preface',
+    comingSoon: 'Coming Soon',
+    comingSoonDesc: '"{title}" is currently being populated. Check back soon!',
+    loading: 'Loading...',
+    scrollView: 'Scroll View',
+    focusMode: 'Focus Mode',
+    sandhi: 'Sandhi',
+    shloka: 'Shloka',
+    toastCopied: 'Shloka copied!',
+    toastCopyUnsupported: 'Copied to clipboard (Share unsupported)',
+    toastBookmarkAdded: 'Added to Bookmarks!',
+    toastBookmarkRemoved: 'Removed from Bookmarks',
+    bookmarksTitle: 'Bookmarks',
+    bookmarksSub: 'Access your favorite shlokas here.'
+  }
+};
+
+export default function App() {
+  // Theme and Language State
+  const [theme, setTheme] = useState(() => localStorage.getItem('has_theme') || 'light');
+  const [language, setLanguage] = useState(() => localStorage.getItem('has_lang') || 'kn');
+  
+  // Translation Helper
+  const t = uiTranslations['en'];
+  
+  // Data States
+  const [sandhis, setSandhis] = useState([]);
+  const [selectedSandhiId, setSelectedSandhiId] = useState(1);
+  const [currentSandhiData, setCurrentSandhiData] = useState({ preface: [], shlokas: [] });
+  const [loading, setLoading] = useState(true);
+  const [errorLoadingSandhi, setErrorLoadingSandhi] = useState(false);
+  
+  // UI States
+  const [viewMode, setViewMode] = useState('scroll'); // 'scroll' or 'focus'
+  const [focusShlokaIndex, setFocusShlokaIndex] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [showBookmarks, setShowBookmarks] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [showHome, setShowHome] = useState(true);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(
+    () => window.matchMedia('(display-mode: standalone)').matches
+  );
+  const [updateAvailable, setUpdateAvailable] = useState(false);
+  
+  const [fontSizeLevel, setFontSizeLevel] = useState(() => {
+    const saved = localStorage.getItem('has_font_size_level');
+    return saved ? parseInt(saved, 10) : 1;
+  });
+
+  const scaleLevels = {
+    1: 1.0,
+    2: 1.15,
+    3: 1.3,
+    4: 1.45,
+    5: 1.6
+  };
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--shloka-font-scale', scaleLevels[fontSizeLevel]);
+    localStorage.setItem('has_font_size_level', fontSizeLevel);
+  }, [fontSizeLevel]);
+
+  const increaseFontSize = () => {
+    setFontSizeLevel(prev => Math.min(5, prev + 1));
+  };
+
+  const decreaseFontSize = () => {
+    setFontSizeLevel(prev => Math.max(1, prev - 1));
+  };
+
+  // Splash Screen States
+  const [showSplash, setShowSplash] = useState(true);
+  const [fadeSplash, setFadeSplash] = useState(false);
+  
+  // Bookmarks state (saved shlokas)
+  const [bookmarks, setBookmarks] = useState(() => {
+    const saved = localStorage.getItem('has_bookmarks');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
+  // Search Index
+  const [allShlokasIndexed, setAllShlokasIndexed] = useState([]);
+  
+  // Toast Feedback State
+  const [toastMessage, setToastMessage] = useState('');
+
+  // Apply Theme
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('has_theme', theme);
+  }, [theme]);
+
+  // Apply Language
+  useEffect(() => {
+    localStorage.setItem('has_lang', language);
+  }, [language]);
+
+  // Handle Splash Screen Transition
+  useEffect(() => {
+    const fadeTimer = setTimeout(() => {
+      setFadeSplash(true);
+    }, 3000); // Display splash screen for exactly 3 seconds
+    
+    const removeTimer = setTimeout(() => {
+      setShowSplash(false);
+    }, 3600); // Wait for the 600ms CSS fade-out transition to complete
+    
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(removeTimer);
+    };
+  }, []);
+
+  // Handle PWA Installation & SW Update Detection
+  useEffect(() => {
+    const handlePrompt = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handlePrompt);
+    
+    const handleInstalled = () => {
+      setIsInstalled(true);
+    };
+    window.addEventListener('appinstalled', handleInstalled);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration().then(reg => {
+        if (!reg) return;
+        
+        if (reg.waiting) {
+          setUpdateAvailable(true);
+        }
+        
+        reg.onupdatefound = () => {
+          const newSW = reg.installing;
+          if (newSW) {
+            newSW.onstatechange = () => {
+              if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+                setUpdateAvailable(true);
+              }
+            };
+          }
+        };
+      });
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+    }
+    
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handlePrompt);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+  }, []);
+
+  const handleRefresh = () => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration().then(reg => {
+        if (reg && reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        } else {
+          window.location.reload();
+        }
+      });
+    } else {
+      window.location.reload();
+    }
+  };
+
+  const handleToggleBookmarks = (val) => {
+    setShowBookmarks(val);
+    if (val) setShowHome(false);
+  };
+
+  // Fetch Sandhi List on Mount
+  useEffect(() => {
+    fetch('./data/sandhis.json')
+      .then(res => res.json())
+      .then(data => {
+        setSandhis(data);
+      })
+      .catch(err => {
+        console.error('Failed to load sandhis metadata:', err);
+      });
+  }, []);
+
+  // Re-index all shlokas when language changes
+  useEffect(() => {
+    if (sandhis.length > 0) {
+      loadAndIndexAllShlokas(sandhis, language);
+    }
+  }, [language, sandhis]);
+
+  // Fetch current Sandhi Markdown Content
+  useEffect(() => {
+    if (sandhis.length === 0) return;
+    
+    const activeSandhi = sandhis.find(s => s.id === selectedSandhiId);
+    if (!activeSandhi) return;
+    
+    setLoading(true);
+    setErrorLoadingSandhi(false);
+    
+    fetch(`./data/${language}/${activeSandhi.file}`)
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Sandhi file not found');
+        }
+        return res.text();
+      })
+      .then(text => {
+        const parsed = parseMarkdown(text);
+        setCurrentSandhiData(parsed);
+        setFocusShlokaIndex(0); // Reset index for focus mode
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error('Failed to fetch Sandhi content:', err);
+        setCurrentSandhiData({ preface: [], shlokas: [] });
+        setErrorLoadingSandhi(true);
+        setLoading(false);
+      });
+  }, [selectedSandhiId, language, sandhis]);
+
+  // Helper to load and index all shlokas for Search function
+  const loadAndIndexAllShlokas = async (sandhiList, lang) => {
+    const indexed = [];
+    for (const s of sandhiList) {
+      try {
+        const response = await fetch(`./data/${lang}/${s.file}`);
+        if (response.ok) {
+          const text = await response.text();
+          const { shlokas } = parseMarkdown(text);
+          shlokas.forEach(shloka => {
+            indexed.push({
+              sandhiId: s.id,
+              sandhiTitle: `${s.id}. ${s.titles[lang] || s.titles['kn']}`,
+              shlokaId: shloka.id,
+              lines: shloka.lines
+            });
+          });
+        }
+      } catch (e) {
+        console.log(`Could not index Sandhi ${s.id} for lang ${lang}:`, e);
+      }
+    }
+    setAllShlokasIndexed(indexed);
+  };
+
+  // Toast notifier
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => {
+      setToastMessage('');
+    }, 2300);
+  };
+
+  // Copy Shloka Text
+  const handleCopyShloka = (shloka, customSandhiId) => {
+    const targetSandhiId = customSandhiId || shloka.sandhiId || selectedSandhiId;
+    const currentSandhi = sandhis.find(s => s.id === targetSandhiId);
+    const sandhiTitle = currentSandhi ? `${currentSandhi.id}. ${currentSandhi.titles[language]}` : '';
+    const textToCopy = `=== ${sandhiTitle} — ${t.shloka} ${shloka.id} ===\n${shloka.lines.join('\n')}\n====================`;
+    
+    navigator.clipboard.writeText(textToCopy)
+      .then(() => {
+        showToast(t.toastCopied);
+      })
+      .catch(() => {
+        showToast('Copy failed');
+      });
+  };
+
+  // Share Shloka
+  const handleShareShloka = (shloka, customSandhiId) => {
+    const targetSandhiId = customSandhiId || shloka.sandhiId || selectedSandhiId;
+    const currentSandhi = sandhis.find(s => s.id === targetSandhiId);
+    const sandhiTitle = currentSandhi ? `${currentSandhi.id}. ${currentSandhi.titles[language]}` : '';
+    const shareText = `=== ${sandhiTitle} — ${t.shloka} ${shloka.id} ===\n${shloka.lines.join('\n')}\n====================`;
+    
+    if (navigator.share) {
+      navigator.share({
+        title: `${sandhiTitle} - Shloka ${shloka.id}`,
+        text: shareText,
+        url: window.location.origin
+      })
+      .catch(() => {});
+    } else {
+      navigator.clipboard.writeText(shareText)
+        .then(() => {
+          showToast(t.toastCopyUnsupported);
+        });
+    }
+  };
+
+  // Bookmark Toggle
+  const handleBookmarkToggle = (shloka, customSandhiId) => {
+    const targetSandhiId = customSandhiId || shloka.sandhiId || selectedSandhiId;
+    const currentSandhi = sandhis.find(s => s.id === targetSandhiId);
+    const sandhiTitle = currentSandhi ? `${currentSandhi.id}. ${currentSandhi.titles[language]}` : '';
+    
+    const isAlreadyBookmarked = bookmarks.some(
+      b => b.sandhiId === targetSandhiId && b.shlokaId === shloka.id
+    );
+    
+    let updatedBookmarks;
+    if (isAlreadyBookmarked) {
+      updatedBookmarks = bookmarks.filter(
+        b => !(b.sandhiId === targetSandhiId && b.shlokaId === shloka.id)
+      );
+      showToast(t.toastBookmarkRemoved);
+    } else {
+      const newBookmark = {
+        sandhiId: targetSandhiId,
+        sandhiTitle: sandhiTitle,
+        shlokaId: shloka.id,
+        lines: shloka.lines
+      };
+      updatedBookmarks = [...bookmarks, newBookmark];
+      showToast(t.toastBookmarkAdded);
+    }
+    
+    setBookmarks(updatedBookmarks);
+    localStorage.setItem('has_bookmarks', JSON.stringify(updatedBookmarks));
+  };
+
+  // Navigation from Search/Bookmarks to a specific shloka
+  const handleNavigateToShloka = (sandhiId, shlokaId) => {
+    setSelectedSandhiId(sandhiId);
+    setShowBookmarks(false);
+    setShowHome(false);
+    setSearchOpen(false);
+    
+    // Find index of the shloka in Sandhi data to support Focus Mode navigation
+    setTimeout(() => {
+      // Need a timeout to wait for the sandhi data fetch to trigger
+      fetch(`./data/${language}/${sandhis.find(s => s.id === sandhiId).file}`)
+        .then(res => res.text())
+        .then(text => {
+          const parsed = parseMarkdown(text);
+          const idx = parsed.shlokas.findIndex(s => s.id === shlokaId);
+          if (idx !== -1) {
+            setFocusShlokaIndex(idx);
+            setViewMode('focus');
+            // If scroll mode was selected, we scroll to it
+            setTimeout(() => {
+              const elements = document.getElementsByClassName('shloka-card');
+              if (elements.length > idx) {
+                elements[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }, 100);
+          }
+        });
+    }, 150);
+  };
+
+  // Get active sandhi titles
+  const activeSandhi = sandhis.find(s => s.id === selectedSandhiId);
+  const sandhiTitleSecondary = activeSandhi ? `${activeSandhi.id}. ${language === 'en' ? activeSandhi.titles.kn : activeSandhi.titles.en}` : '';
+
+  return (
+    <div className="app-container">
+      {/* Sidebar Navigation */}
+      <Sidebar
+        sandhis={sandhis}
+        selectedSandhiId={selectedSandhiId}
+        setSelectedSandhiId={(id) => {
+          setSelectedSandhiId(id);
+          setShowHome(false);
+        }}
+        isOpen={sidebarOpen}
+        toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+        setShowBookmarks={handleToggleBookmarks}
+        language={language}
+        t={t}
+      />
+      
+      {/* Sidebar Backdrop Overlay for Mobile click-outside */}
+      <div 
+        className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+      
+      {/* Main View Area */}
+      <div className="main-content">
+        {!showHome && (
+          <Header
+            toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            openSearch={() => setSearchOpen(true)}
+            showBookmarks={showBookmarks}
+            setShowBookmarks={handleToggleBookmarks}
+            openSettings={() => setSettingsOpen(true)}
+            fontSizeLevel={fontSizeLevel}
+            increaseFontSize={increaseFontSize}
+            decreaseFontSize={decreaseFontSize}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            t={t}
+          />
+        )}
+        
+        <main className="content-body">
+          {showHome ? (
+            <HomeScreen
+              sandhis={sandhis}
+              language={language}
+              setLanguage={setLanguage}
+              onSandhiSelect={(id) => {
+                setSelectedSandhiId(id);
+                setShowHome(false);
+              }}
+              isInstalled={isInstalled}
+              updateAvailable={updateAvailable}
+              deferredPrompt={deferredPrompt}
+              handleRefresh={handleRefresh}
+            />
+          ) : showBookmarks ? (
+            /* Bookmarks Section */
+            <BookmarksView
+              bookmarks={bookmarks}
+              onBookmarkToggle={(b) => handleBookmarkToggle(b, b.sandhiId)}
+              onCopy={(s) => handleCopyShloka(s, s.sandhiId)}
+              onShare={(s) => handleShareShloka(s, s.sandhiId)}
+              onNavigateToShloka={handleNavigateToShloka}
+              language={language}
+            />
+          ) : errorLoadingSandhi ? (
+            /* Sandhi missing / "Coming Soon" panel */
+            <div className="coming-soon-container">
+              <div className="coming-soon-icon">🕉️</div>
+              <h2 className="coming-soon-title">{t.comingSoon}</h2>
+              <p className="coming-soon-desc">
+                {t.comingSoonDesc.replace('{title}', activeSandhi ? `${activeSandhi.id}. ${activeSandhi.titles[language] || activeSandhi.titles['kn']}` : '')}
+              </p>
+            </div>
+          ) : loading ? (
+            /* Loading Spinner */
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '5rem 0', color: 'var(--gold)', fontSize: '1.5rem' }}>
+              {t.loading}
+            </div>
+          ) : (
+            /* Main Sandhi Shlokas View */
+            <div className={`sandhi-viewer lang-${language}`}>
+              {/* Header & Preface */}
+              <div className="sandhi-header-block" style={{ borderBottom: 'none', marginBottom: '1rem', paddingBottom: '0' }}>
+                <h2 className="sandhi-main-title">
+                  {activeSandhi ? `${activeSandhi.id}. ${activeSandhi.titles[language] || activeSandhi.titles['kn']}` : ''}
+                </h2>
+              </div>
+
+              {currentSandhiData.preface.length > 0 && (
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <div className="shloka-card preface-card-styled">
+                    <div className="shloka-card-header">
+                      <span className="shloka-number-badge">
+                        {t.preface}
+                      </span>
+                    </div>
+                    <div className="shloka-lines">
+                      {currentSandhiData.preface.map((line, idx) => (
+                        <p key={idx} className="shloka-line">{line}</p>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {/* View switcher buttons moved to header bar */}
+              
+              {/* Shlokas Area */}
+              {viewMode === 'scroll' ? (
+                /* Continuous Scroll Mode */
+                <div className="shlokas-list">
+                  {currentSandhiData.shlokas.map((shloka) => (
+                    <ShlokaCard
+                      key={shloka.id}
+                      shloka={shloka}
+                      isBookmarked={bookmarks.some(b => b.sandhiId === selectedSandhiId && b.shlokaId === shloka.id)}
+                      onBookmarkToggle={handleBookmarkToggle}
+                      onCopy={handleCopyShloka}
+                      onShare={handleShareShloka}
+                      language={language}
+                    />
+                  ))}
+                </div>
+              ) : (
+                /* One-by-One Focus Mode */
+                currentSandhiData.shlokas.length > 0 && (
+                  <div className="focus-mode-container">
+                    <div className="focus-card">
+                      <ShlokaCard
+                        shloka={currentSandhiData.shlokas[focusShlokaIndex]}
+                        isBookmarked={bookmarks.some(b => b.sandhiId === selectedSandhiId && b.shlokaId === currentSandhiData.shlokas[focusShlokaIndex].id)}
+                        onBookmarkToggle={handleBookmarkToggle}
+                        onCopy={handleCopyShloka}
+                        onShare={handleShareShloka}
+                        language={language}
+                      />
+                    </div>
+                    
+                    {/* Navigation controllers */}
+                    <div className="focus-controls">
+                      <button 
+                        className="btn-nav"
+                        onClick={() => setFocusShlokaIndex(p => Math.max(0, p - 1))}
+                        disabled={focusShlokaIndex === 0}
+                      >
+                        &larr;
+                      </button>
+                      <span className="focus-index-indicator">
+                        {focusShlokaIndex + 1} / {currentSandhiData.shlokas.length}
+                      </span>
+                      <button 
+                        className="btn-nav"
+                        onClick={() => setFocusShlokaIndex(p => Math.min(currentSandhiData.shlokas.length - 1, p + 1))}
+                        disabled={focusShlokaIndex === currentSandhiData.shlokas.length - 1}
+                      >
+                        &rarr;
+                      </button>
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Global Search Modal */}
+      <SearchModal
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        allShlokasIndexed={allShlokasIndexed}
+        sandhis={sandhis}
+        onResultClick={handleNavigateToShloka}
+        language={language}
+      />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        isOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        theme={theme}
+        setTheme={setTheme}
+        language={language}
+        setLanguage={setLanguage}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+        showToast={showToast}
+      />
+
+      {/* Mobile Bottom Navigation Bar */}
+      <div className="mobile-bottom-nav">
+        <button 
+          className="mobile-nav-btn" 
+          onClick={() => setSidebarOpen(true)}
+        >
+          <span>☰</span>
+          <label>{t.menu}</label>
+        </button>
+        <button 
+          className={`mobile-nav-btn ${showHome ? 'active' : ''}`}
+          onClick={() => { setShowHome(true); setShowBookmarks(false); }}
+        >
+          <span>🏠</span>
+          <label>Home</label>
+        </button>
+        <button 
+          className="mobile-nav-btn" 
+          onClick={() => setSearchOpen(true)}
+        >
+          <span>🔍</span>
+          <label>{t.search}</label>
+        </button>
+        <button 
+          className={`mobile-nav-btn ${showBookmarks ? 'active' : ''}`} 
+          onClick={() => handleToggleBookmarks(!showBookmarks)}
+        >
+          <span>❤️</span>
+          <label>{t.bookmarks}</label>
+        </button>
+        <button 
+          className="mobile-nav-btn" 
+          onClick={() => setSettingsOpen(true)}
+        >
+          <span>⚙️</span>
+          <label>{t.settings}</label>
+        </button>
+      </div>
+
+      {/* Toast popup */}
+      {toastMessage && (
+        <div className="toast-notification">
+          {toastMessage}
+        </div>
+      )}
+
+      {/* Animated Splash Screen */}
+      {showSplash && (
+        <div className={`splash-overlay ${fadeSplash ? 'fade-out' : ''}`}>
+          <div className="splash-logo-container">
+            <img src="./icons/icon-512.png" alt="HKS Logo" className="splash-logo" />
+          </div>
+          <div className="splash-title">
+            HARI KATHAAMRUTHA SAARA
+          </div>
+          <div className="splash-footer">
+            vaiswanara@gmail.com
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
