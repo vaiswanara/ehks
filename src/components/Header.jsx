@@ -11,10 +11,18 @@ export default function Header({
   decreaseFontSize,
   viewMode,
   setViewMode,
-  t
+  t,
+  showHome,
+  setShowHome,
+  showHKS,
+  setShowHKS,
+  isInstalled,
+  updateAvailable,
+  onInstallClick,
+  handleRefresh
 }) {
   return (
-    <header className="app-header">
+    <header className={`app-header ${showHome ? 'on-home-page' : ''}`}>
       <div className="header-left">
         <button 
           className="menu-toggle-btn" 
@@ -32,59 +40,84 @@ export default function Header({
             fontFamily: 'var(--font-en)', 
             letterSpacing: '1px' 
           }} 
-          onClick={() => setShowBookmarks(false)}
+          onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
         >
           <span style={{ textTransform: 'lowercase', fontStyle: 'italic', fontWeight: 600 }}>e</span>-HKS
         </span>
+
       </div>
 
-      {/* Font Size & View Mode Adjusters - Always Visible */}
-      <div className="header-font-controls">
-        {/* View Mode Switcher */}
-        <button 
-          className={`btn-font-size ${viewMode === 'scroll' ? 'active' : ''}`} 
-          onClick={() => setViewMode('scroll')}
-          title="Scroll View"
-          style={{ fontSize: '0.95rem' }}
-        >
-          📜
-        </button>
-        <button 
-          className={`btn-font-size ${viewMode === 'focus' ? 'active' : ''}`} 
-          onClick={() => setViewMode('focus')}
-          title="Focus Mode"
-          style={{ fontSize: '0.95rem', marginRight: '0.5rem' }}
-        >
-          📖
-        </button>
+      {/* Font Size & View Mode Adjusters - Visible only on content / bookmarks pages */}
+      {!showHome && !showHKS && (
+        <div className="header-font-controls">
+          {/* View Mode Switcher */}
+          <button 
+            className={`btn-font-size ${viewMode === 'scroll' ? 'active' : ''}`} 
+            onClick={() => setViewMode('scroll')}
+            title="Scroll View"
+            style={{ fontSize: '0.95rem' }}
+          >
+            📜
+          </button>
+          <button 
+            className={`btn-font-size ${viewMode === 'focus' ? 'active' : ''}`} 
+            onClick={() => setViewMode('focus')}
+            title="Focus Mode"
+            style={{ fontSize: '0.95rem', marginRight: '0.5rem' }}
+          >
+            📖
+          </button>
 
-        {/* Font Size Adjusters */}
-        <button 
-          className="btn-font-size" 
-          onClick={decreaseFontSize}
-          disabled={fontSizeLevel <= 1}
-          title="Decrease Text Size"
-        >
-          A⁻
-        </button>
-        <button 
-          className="btn-font-size" 
-          onClick={increaseFontSize}
-          disabled={fontSizeLevel >= 5}
-          title="Increase Text Size"
-        >
-          A⁺
-        </button>
-      </div>
+          {/* Font Size Adjusters */}
+          <button 
+            className="btn-font-size" 
+            onClick={decreaseFontSize}
+            disabled={fontSizeLevel <= 1}
+            title="Decrease Text Size"
+          >
+            A⁻
+          </button>
+          <button 
+            className="btn-font-size" 
+            onClick={increaseFontSize}
+            disabled={fontSizeLevel >= 5}
+            title="Increase Text Size"
+          >
+            A⁺
+          </button>
+        </div>
+      )}
       
       <div className="header-right">
-        {/* Search button */}
+        {/* Install and Refresh flat icons, shown only on Home page */}
+        {showHome && (
+          <>
+            {!isInstalled && (
+              <button 
+                className="btn-header-flat" 
+                onClick={onInstallClick}
+                title="Install App"
+              >
+                📥
+              </button>
+            )}
+            <button 
+              className="btn-header-flat" 
+              onClick={handleRefresh}
+              title="Check for updates / Refresh"
+            >
+              <span className={updateAvailable ? 'animate-sync' : ''} style={{ display: 'inline-block' }}>🔄</span>
+            </button>
+          </>
+        )}
+
+        {/* Settings button */}
         <button 
           className="btn-control" 
-          onClick={openSearch}
-          title={t.search}
+          onClick={openSettings}
+          title={t.settings}
         >
-          🔍 <span>{t.search}</span>
+          ⚙️ <span className="header-action-label">{t.settings}</span>
         </button>
         
         {/* Bookmarks button */}
@@ -93,16 +126,16 @@ export default function Header({
           onClick={() => setShowBookmarks(!showBookmarks)}
           title={t.bookmarks}
         >
-          ❤️ <span>{t.bookmarks}</span>
+          ❤️ <span className="header-action-label">{t.bookmarks}</span>
         </button>
         
-        {/* Settings button */}
+        {/* Search button */}
         <button 
           className="btn-control" 
-          onClick={openSettings}
-          title={t.settings}
+          onClick={openSearch}
+          title={t.search}
         >
-          ⚙️ <span>{t.settings}</span>
+          🔍 <span className="header-action-label">{t.search}</span>
         </button>
       </div>
     </header>

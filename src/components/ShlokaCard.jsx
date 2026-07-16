@@ -6,13 +6,14 @@ export default function ShlokaCard({
   onBookmarkToggle,
   onCopy,
   onShare,
-  language
+  language,
+  t
 }) {
   return (
     <div className={`shloka-card lang-${language}`}>
       <div className="shloka-card-header">
         <span className="shloka-number-badge">
-          {language === 'kn' ? `ಶ್ಲೋಕ ${shloka.id}` : `Shloka ${shloka.id}`}
+          {t?.shloka || 'Padhya'} {shloka.id}
         </span>
         <div className="shloka-actions">
           {/* Copy Button */}

@@ -7,19 +7,20 @@ export default function BookmarksView({
   onCopy,
   onShare,
   onNavigateToShloka,
-  language
+  language,
+  t
 }) {
   return (
     <div className="bookmarks-view-container">
       <div className="sandhi-header-block">
         <span className="sandhi-num-badge">
-          Saved Bookmarks
+          {t?.bookmarksTitle || 'Bookmarks'}
         </span>
         <h2 className="sandhi-main-title">
-          Bookmarks
+          {t?.bookmarksTitle || 'Bookmarks'}
         </h2>
         <p className="sandhi-sub-title">
-          Access your favorite shlokas here for quick chanting and revision.
+          {t?.bookmarksSub || 'Access your favorite padhyas here.'}
         </p>
       </div>
 
@@ -57,10 +58,10 @@ export default function BookmarksView({
         <div className="coming-soon-container" style={{ borderStyle: 'solid' }}>
           <div className="coming-soon-icon">🤍</div>
           <div className="coming-soon-title">
-            No Bookmarks Yet
+            {t?.noBookmarksTitle || 'No Bookmarks Yet'}
           </div>
           <div className="coming-soon-desc">
-            Tap the heart (❤️) icon on any shloka to save it here for quick access.
+            {t?.noBookmarksDesc || 'Tap the heart (❤️) icon on any padhya to save it here for quick access.'}
           </div>
         </div>
       )}

@@ -10,45 +10,45 @@ const t = {
     tipsTitle: 'ಹುಡುಕುವ ಸಲಹೆಗಳು:',
     tip1: 'ಯಾವುದೇ ಪದವನ್ನು ಟೈಪ್ ಮಾಡಿ (ಉದಾ: ಮಂಗಳವ)',
     tip2: 'ಸಂಧಿಯ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ (ಉದಾ: ಕರುಣಾ)',
-    tip3: 'ನೇರವಾಗಿ ಶ್ಲೋಕಕ್ಕೆ ಹೋಗಲು \'ಸಂಧಿ.ಶ್ಲೋಕ\' ನಮೂದಿಸಿ (ಉದಾ: 1.5)',
+    tip3: 'ನೇರವಾಗಿ ಪದ್ಯಕ್ಕೆ ಹೋಗಲು \'ಸಂಧಿ.ಪದ್ಯ\' ನಮೂದಿಸಿ (ಉದಾ: 1.5)',
     directMatch: 'ನೇರ ಲಿಂಕ್:',
-    goToShloka: 'ಸಂಧಿ {s}, ಶ್ಲೋಕ {sh} ಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ &rarr;',
+    goToShloka: 'ಸಂಧಿ {s}, ಪದ್ಯ {sh} ಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ &rarr;',
     sandhiMatch: 'ಸಂಧಿ ಹೊಂದಾಣಿಕೆ:',
     goToSandhi: 'ನೇರವಾಗಿ {title} ಕ್ಕೆ ಹೋಗಿ &rarr;',
     noResults: 'ಯಾವುದೇ ಫಲಿತಾಂಶಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
-    shlokaLabel: 'ಶ್ಲೋಕ'
+    shlokaLabel: 'ಪದ್ಯ'
   },
   te: {
-    title: 'శ్లోకాలను వెతకండి',
+    title: 'పద్యాలను వెతకండి',
     scopeLabel: 'వెతికే పరిధి:',
     allSandhis: 'అన్ని సంధులు',
     placeholder: 'వెతకడానికి ఇక్కడ టైప్ చేయండి...',
     tipsTitle: 'శోధన చిట్కాలు:',
     tip1: 'ఏదైనా పదం టైప్ చేయండి (ఉదా: మంగళవ)',
     tip2: 'సంధి పేరు టైప్ చేయండి (ఉదా: కరుణా)',
-    tip3: 'నేరుగా శ్లోకానికి వెళ్ళడానికి \'సంధి.శ్లోకం\' టైప్ చేయండి (ఉదా: 1.5)',
-    directMatch: 'నేరుగా శ్లోకానికి వెళ్ళండి:',
-    goToShloka: 'సంధి {s}, శ్లోకం {sh} కి నేరుగా వెళ్ళండి &rarr;',
+    tip3: 'నేరుగా పద్యానికి వెళ్ళడానికి \'సంధి.పద్యం\' టైప్ చేయండి (ఉదా: 1.5)',
+    directMatch: 'నేరుగా పద్యానికి వెళ్ళండి:',
+    goToShloka: 'సంధి {s}, పద్యం {sh} కి నేరుగా వెళ్ళండి &rarr;',
     sandhiMatch: 'సంధి మ్యాచ్ అయింది:',
     goToSandhi: 'నేరుగా {title} కి వెళ్ళండి &rarr;',
     noResults: 'ఫలితాలు ఏవీ కనుగొనబడలేదు',
-    shlokaLabel: 'శ్లోకం'
+    shlokaLabel: 'పద్యం'
   },
   en: {
-    title: 'Search Shlokas',
+    title: 'Search Padhyas',
     scopeLabel: 'Search Scope:',
     allSandhis: 'All Sandhis',
-    placeholder: 'Type to search shlokas...',
+    placeholder: 'Type to search padhyas...',
     tipsTitle: 'Search Tips:',
     tip1: 'Type any word to search content (e.g. mangalava)',
     tip2: 'Type a Sandhi name to jump there (e.g. Karuna)',
-    tip3: 'Type \'Sandhi.Shloka\' to go directly (e.g. 1.5)',
+    tip3: 'Type \'Sandhi.Padhya\' to go directly (e.g. 1.5)',
     directMatch: 'Direct Shortcut:',
-    goToShloka: 'Go directly to Sandhi {s}, Shloka {sh} &rarr;',
+    goToShloka: 'Go directly to Sandhi {s}, Padhya {sh} &rarr;',
     sandhiMatch: 'Sandhi Match:',
     goToSandhi: 'Go directly to {title} &rarr;',
     noResults: 'No results found',
-    shlokaLabel: 'Shloka'
+    shlokaLabel: 'Padhya'
   }
 };
 

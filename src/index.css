@@ -62,7 +62,7 @@ body {
 
 /* Sidebar Styling */
 .sidebar {
-  width: 320px;
+  width: 256px;
   background-color: var(--bg-secondary);
   border-right: 1px solid var(--border-color);
   padding: 1.5rem;
@@ -706,7 +706,7 @@ body {
 @media (max-width: 900px) {
   .sidebar {
     position: fixed;
-    left: -320px;
+    left: -256px;
     top: 0;
     bottom: 0;
     transition: left 0.3s ease;
@@ -739,7 +739,7 @@ body {
     padding: 1rem;
   }
   
-  .btn-control span {
+  .header-action-label {
     display: none; /* Hide button text on extra small mobile screens, keep icons only */
   }
   
@@ -945,8 +945,12 @@ body {
     padding-bottom: 70px; /* Leave space so bottom nav doesn't cover content */
   }
   
-  .app-header .header-right {
+  .app-header:not(.on-home-page) .header-right {
     display: none; /* Hide header controls since they are now in settings/bottom-nav on mobile! */
+  }
+  
+  .app-header.on-home-page .header-right .btn-control {
+    display: none; /* Hide standard buttons in header on mobile, only keeping PWA flat buttons */
   }
 }
 
@@ -1672,7 +1676,8 @@ body {
   .audio-actions-container {
     width: 100%;
     justify-content: space-between;
-    padding: 0 0.5rem;
+    padding: 0;
+    gap: 0.5rem;
   }
 
   .play-pause-btn {
@@ -1682,8 +1687,31 @@ body {
   }
 
   .audio-track-select {
-    padding-top: 0.35rem;
-    padding-bottom: 0.35rem;
+    padding: 0.3rem 1.25rem 0.3rem 0.5rem;
+    font-size: 0.75rem;
+    background-position: right 6px center;
+    background-size: 10px;
+  }
+
+  .speed-control-group {
+    padding: 2px;
+  }
+
+  .speed-step-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 0.9rem;
+  }
+
+  .speed-display-text {
+    font-size: 0.8rem;
+    min-width: 36px;
+  }
+
+  .shloka-line {
+    white-space: normal !important;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 }
 
@@ -1720,6 +1748,41 @@ body {
 
 .audio-track-select:focus {
   border-color: var(--gold);
+}
+
+/* Flat Header Action Buttons (Install/Refresh on right of Home Page top bar) */
+.btn-header-flat {
+  background: transparent !important;
+  border: none !important;
+  font-size: 1.15rem !important; /* 20% larger than typical btn-control icons */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  color: var(--text-primary);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  outline: none;
+}
+
+.btn-header-flat:hover {
+  transform: scale(1.15);
+  opacity: 0.9;
+}
+
+/* HKS Page Sandhi Card Custom Styles */
+.hks-sandhi-card {
+  border-color: rgba(229, 57, 53, 0.2) !important;
+}
+
+.hks-sandhi-title {
+  color: #E53935 !important; /* Beautiful Red color */
+  font-size: 0.96rem !important; /* 20% increase from 0.8rem */
+  font-weight: 700 !important;
+}
+
+.dark-theme .hks-sandhi-title {
+  color: #FF5252 !important; /* Glowing coral red in dark mode */
 }
 
 

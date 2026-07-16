@@ -67,18 +67,20 @@ const uiTranslations = {
     settings: 'ಸಂಯೋಜನೆಗಳು',
     preface: 'ಪೀಠಿಕೆ / PREFACE',
     comingSoon: 'ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ',
-    comingSoonDesc: '"{title}" ಶ್ಲೋಕಗಳು ಸದ್ಯದಲ್ಲೇ ಲಭ್ಯವಾಗಲಿವೆ. ಧನ್ಯವಾದಗಳು!',
+    comingSoonDesc: '"{title}" ಪದ್ಯಗಳು ಸದ್ಯದಲ್ಲೇ ಲಭ್ಯವಾಗಲಿವೆ. ಧನ್ಯವಾದಗಳು!',
     loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
     scrollView: 'ಸ್ಕ್ರೋಲ್ ವ್ಯೂ',
     focusMode: 'ಫೋಕಸ್ ಮೋಡ್',
     sandhi: 'ಸಂಧಿ',
-    shloka: 'ಶ್ಲೋಕ',
-    toastCopied: 'ಶ್ಲೋಕ ನಕಲಿಸಲಾಗಿದೆ!',
+    shloka: 'ಪದ್ಯ',
+    toastCopied: 'ಪದ್ಯ ನಕಲಿಸಲಾಗಿದೆ!',
     toastCopyUnsupported: 'ನಕಲಿಸಲಾಗಿದೆ (ಹಂಚಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ)',
     toastBookmarkAdded: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ!',
     toastBookmarkRemoved: 'ಬುಕ್‌ಮಾರ್ಕ್‌ನಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ',
     bookmarksTitle: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು',
-    bookmarksSub: 'ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಶ್ಲೋಕಗಳನ್ನು ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.'
+    bookmarksSub: 'ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಪದ್ಯಗಳನ್ನು ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.',
+    noBookmarksTitle: 'ಯಾವುದೇ ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳಿಲ್ಲ',
+    noBookmarksDesc: 'ಪದ್ಯದ ಮೇಲಿರುವ ಹೃದಯ (❤️) ಗುರುತನ್ನು ಒತ್ತುವ ಮೂಲಕ ಇಲ್ಲಿಗೆ ಉಳಿಸಿ.'
   },
   te: {
     appTitle: 'హరి కథామృతసార',
@@ -89,18 +91,20 @@ const uiTranslations = {
     settings: 'సెట్టింగ్స్',
     preface: 'పీఠిక / PREFACE',
     comingSoon: 'త్వరలో అందుబాటులోకి వస్తుంది',
-    comingSoonDesc: '"{title}" శ్లోకాలు ప్రస్తుతం టైపింగ్ లో ఉన్నాయి. త్వరలో అప్‌డేట్ చేయబడుతుంది!',
+    comingSoonDesc: '"{title}" పద్యాలు ప్రస్తుతం టైపింగ్ లో ఉన్నాయి. త్వరలో అప్‌డేట్ చేయబడుతుంది!',
     loading: 'లోడ్ అవుతోంది...',
     scrollView: 'స్క్రోల్ వ్యూ',
     focusMode: 'ఫోకస్ మోడ్',
     sandhi: 'సంధి',
-    shloka: 'శ్లోకం',
-    toastCopied: 'శ్లోకం కాపీ చేయబడింది!',
+    shloka: 'పద్యం',
+    toastCopied: 'పద్యం కాపీ చేయబడింది!',
     toastCopyUnsupported: 'కాపీ చేయబడింది (షేర్ సపోర్ట్ లేదు)',
     toastBookmarkAdded: 'బుక్‌మార్క్‌లకు జోడించబడింది!',
     toastBookmarkRemoved: 'బుక్‌మార్క్ తీసివేయబడింది',
     bookmarksTitle: 'బుక్‌మార్క్స్',
-    bookmarksSub: 'మీరు కంఠస్థం చేయడానికి దాచుకున్న శ్లోకాలు ఇక్కడ ఉంటాయి.'
+    bookmarksSub: 'మీరు కంఠస్థం చేయడానికి దాచుకున్న పద్యాలు ఇక్కడ ఉంటాయి.',
+    noBookmarksTitle: 'బుక్‌మార్క్‌లు ఏవీ లేవు',
+    noBookmarksDesc: 'పద్యం పైన ఉన్న గుండె (❤️) గుర్తును నొక్కడం ద్వారా ఇక్కడ సేవ్ చేసుకోండి.'
   },
   en: {
     appTitle: 'Hari Kathaamruta Saara',
@@ -116,13 +120,15 @@ const uiTranslations = {
     scrollView: 'Scroll View',
     focusMode: 'Focus Mode',
     sandhi: 'Sandhi',
-    shloka: 'Shloka',
-    toastCopied: 'Shloka copied!',
+    shloka: 'Padhya',
+    toastCopied: 'Padhya copied!',
     toastCopyUnsupported: 'Copied to clipboard (Share unsupported)',
     toastBookmarkAdded: 'Added to Bookmarks!',
     toastBookmarkRemoved: 'Removed from Bookmarks',
     bookmarksTitle: 'Bookmarks',
-    bookmarksSub: 'Access your favorite shlokas here.'
+    bookmarksSub: 'Access your favorite padhyas here.',
+    noBookmarksTitle: 'No Bookmarks Yet',
+    noBookmarksDesc: 'Tap the heart (❤️) icon on any padhya to save it here for quick access.'
   }
 };
 
@@ -132,7 +138,7 @@ export default function App() {
   const [language, setLanguage] = useState(() => localStorage.getItem('has_lang') || 'kn');
   
   // Translation Helper
-  const t = uiTranslations['en'];
+  const t = uiTranslations[language] || uiTranslations['en'];
   
   // Data States
   const [sandhis, setSandhis] = useState([]);
@@ -149,11 +155,26 @@ export default function App() {
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showHome, setShowHome] = useState(true);
+  const [showHKS, setShowHKS] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(
     () => window.matchMedia('(display-mode: standalone)').matches
   );
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
+  
+  const triggerAndroidInstall = () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then((choiceResult) => {
+        if (choiceResult.outcome === 'accepted') {
+          console.log('User accepted the install prompt');
+        }
+      });
+    }
+  };
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   
   const [fontSizeLevel, setFontSizeLevel] = useState(() => {
     const saved = localStorage.getItem('has_font_size_level');
@@ -442,10 +463,12 @@ export default function App() {
     }
   }, [activeShlokaLabel]);
 
-  // Reset audio playback on view changes
+  // Reset audio playback on view changes (only when navigating away from Sandhi content to Home, HKS or Bookmarks)
   useEffect(() => {
-    stopAndResetAudio();
-  }, [showHome, showBookmarks]);
+    if (showHome || showBookmarks || showHKS) {
+      stopAndResetAudio();
+    }
+  }, [showHome, showBookmarks, showHKS]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -547,7 +570,10 @@ export default function App() {
 
   const handleToggleBookmarks = (val) => {
     setShowBookmarks(val);
-    if (val) setShowHome(false);
+    if (val) {
+      setShowHome(false);
+      setShowHKS(false);
+    }
   };
 
   // Fetch Sandhi List on Mount
@@ -572,6 +598,7 @@ export default function App() {
   // Fetch current Sandhi Markdown Content & Audio config
   useEffect(() => {
     if (sandhis.length === 0) return;
+    if (showHome || showBookmarks || showHKS) return;
     
     const activeSandhi = sandhis.find(s => s.id === selectedSandhiId);
     if (!activeSandhi) return;
@@ -630,7 +657,7 @@ export default function App() {
       setSelectedTrack(null);
       setAvailableTracks([]);
     }
-  }, [selectedSandhiId, language, sandhis]);
+  }, [selectedSandhiId, language, sandhis, showHome, showBookmarks, showHKS]);
 
   // Helper to load and index all shlokas for Search function
   const loadAndIndexAllShlokas = async (sandhiList, lang) => {
@@ -739,6 +766,7 @@ export default function App() {
     setSelectedSandhiId(sandhiId);
     setShowBookmarks(false);
     setShowHome(false);
+    setShowHKS(false);
     setSearchOpen(false);
     
     // Find index of the shloka in Sandhi data to support Focus Mode navigation
@@ -777,6 +805,7 @@ export default function App() {
         setSelectedSandhiId={(id) => {
           setSelectedSandhiId(id);
           setShowHome(false);
+          setShowHKS(false);
         }}
         isOpen={sidebarOpen}
         toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
@@ -793,37 +822,53 @@ export default function App() {
       
       {/* Main View Area */}
       <div className="main-content">
-        {!showHome && (
-          <Header
-            toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-            openSearch={() => setSearchOpen(true)}
-            showBookmarks={showBookmarks}
-            setShowBookmarks={handleToggleBookmarks}
-            openSettings={() => setSettingsOpen(true)}
-            fontSizeLevel={fontSizeLevel}
-            increaseFontSize={increaseFontSize}
-            decreaseFontSize={decreaseFontSize}
-            viewMode={viewMode}
-            setViewMode={setViewMode}
-            t={t}
-          />
-        )}
+        <Header
+          toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          openSearch={() => setSearchOpen(true)}
+          showBookmarks={showBookmarks}
+          setShowBookmarks={handleToggleBookmarks}
+          openSettings={() => setSettingsOpen(true)}
+          fontSizeLevel={fontSizeLevel}
+          increaseFontSize={increaseFontSize}
+          decreaseFontSize={decreaseFontSize}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          t={t}
+          showHome={showHome}
+          setShowHome={setShowHome}
+          isInstalled={isInstalled}
+          updateAvailable={updateAvailable}
+          onInstallClick={() => setShowInstallModal(true)}
+          handleRefresh={handleRefresh}
+        />
         
         <main className="content-body">
           {showHome ? (
             <HomeScreen
-              sandhis={sandhis}
               language={language}
               setLanguage={setLanguage}
-              onSandhiSelect={(id) => {
-                setSelectedSandhiId(id);
-                setShowHome(false);
-              }}
-              isInstalled={isInstalled}
-              updateAvailable={updateAvailable}
-              deferredPrompt={deferredPrompt}
-              handleRefresh={handleRefresh}
             />
+          ) : showHKS ? (
+            <div className="hks-sandhi-grid-container" style={{ animation: 'fadeIn 0.3s ease-in-out' }}>
+              <h2 className="home-section-title" style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Select Sandhi</h2>
+              <div className="home-sandhis-grid">
+                {sandhis.map((s) => (
+                  <div
+                    key={s.id}
+                    className="home-sandhi-card hks-sandhi-card"
+                    onClick={() => {
+                      setSelectedSandhiId(s.id);
+                      setShowHKS(false);
+                    }}
+                  >
+                    <div className="home-sandhi-num">{s.id}</div>
+                    <div className="home-sandhi-title hks-sandhi-title">
+                      {s.titles[language] || s.titles.kn}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : showBookmarks ? (
             /* Bookmarks Section */
             <BookmarksView
@@ -833,6 +878,7 @@ export default function App() {
               onShare={(s) => handleShareShloka(s, s.sandhiId)}
               onNavigateToShloka={handleNavigateToShloka}
               language={language}
+              t={t}
             />
           ) : errorLoadingSandhi ? (
             /* Sandhi missing / "Coming Soon" panel */
@@ -926,6 +972,7 @@ export default function App() {
                         onCopy={handleCopyShloka}
                         onShare={handleShareShloka}
                         language={language}
+                        t={t}
                       />
                     </div>
                     
@@ -980,21 +1027,76 @@ export default function App() {
         showToast={showToast}
       />
 
+      {/* PWA Install Instructions Modal */}
+      {showInstallModal && (
+        <div className="modal-overlay" onClick={() => setShowInstallModal(false)}>
+          <div className="modal-content install-instructions-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Install <span style={{ fontStyle: 'italic' }}>e</span>-HKS</h3>
+              <button className="btn-close" onClick={() => setShowInstallModal(false)}>&times;</button>
+            </div>
+
+            <div className="install-modal-body">
+              <p className="install-intro-text">
+                Install <strong><em>e</em>-HKS</strong> on your device to enjoy full screen offline access, fast chanting speeds, and a complete app experience.
+              </p>
+
+              {/* Android / Desktop Install Prompt */}
+              {!isIOS ? (
+                <div className="install-platform-box">
+                  <div className="platform-title">🤖 Android &amp; Desktop Install</div>
+                  <p className="platform-desc">
+                    Tap the button below to install the application instantly onto your device's home screen.
+                  </p>
+                  <button
+                    className="btn-control install-now-btn"
+                    onClick={triggerAndroidInstall}
+                    disabled={!deferredPrompt}
+                  >
+                    {deferredPrompt ? '📲 Install Now' : 'App already installed or prompt unavailable'}
+                  </button>
+                </div>
+              ) : null}
+
+              {/* iOS Instructions */}
+              <div className="install-platform-box ios-install-box">
+                <div className="platform-title">🍏 iOS Safari Install (iPhone / iPad)</div>
+                <p className="platform-desc">
+                  Apple does not support one-click web app installation. Please follow these simple steps:
+                </p>
+                <ol className="ios-steps-list">
+                  <li>Open this app in the <strong>Safari browser</strong>.</li>
+                  <li>Tap the <strong>Share</strong> button <span className="inline-icon">📤</span> in Safari's bottom toolbar.</li>
+                  <li>Scroll down and tap <strong>Add to Home Screen</strong> <span className="inline-icon">➕</span>.</li>
+                  <li>Tap <strong>Add</strong> in the top-right corner. The app icon will appear on your home screen!</li>
+                </ol>
+              </div>
+            </div>
+
+            <div className="install-modal-footer">
+              <button className="btn-control close-modal-btn" onClick={() => setShowInstallModal(false)}>
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Bottom Navigation Bar */}
       <div className="mobile-bottom-nav">
         <button 
-          className="mobile-nav-btn" 
-          onClick={() => setSidebarOpen(true)}
-        >
-          <span>☰</span>
-          <label>{t.menu}</label>
-        </button>
-        <button 
           className={`mobile-nav-btn ${showHome ? 'active' : ''}`}
-          onClick={() => { setShowHome(true); setShowBookmarks(false); }}
+          onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
         >
           <span>🏠</span>
           <label>Home</label>
+        </button>
+        <button 
+          className={`mobile-nav-btn ${showHKS ? 'active' : ''}`}
+          onClick={() => { setShowHKS(true); setShowHome(false); setShowBookmarks(false); }}
+        >
+          <span>🪷</span>
+          <label>HKS</label>
         </button>
         <button 
           className="mobile-nav-btn" 
@@ -1020,7 +1122,7 @@ export default function App() {
       </div>
 
       {/* Floating Audio Player Bar */}
-      {hasAudio && !showHome && !showBookmarks && (
+      {hasAudio && !showHome && !showBookmarks && !showHKS && (
         <div className="floating-audio-player">
           <div className="audio-player-controls">
             {/* Time progress bar row */}

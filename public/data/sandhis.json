@@ -9,15 +9,15 @@
     "file": "1.md",
     "audioTracks": [
       {
-        "id": "male",
-        "name": "Male",
-        "audioFile": "1_male.m4a",
-        "labelsFile": "1.txt"
-      },
-      {
         "id": "female",
         "name": "Female",
         "audioFile": "1_female.m4a",
+        "labelsFile": "1.txt"
+      },
+      {
+        "id": "male",
+        "name": "Male",
+        "audioFile": "1_male.m4a",
         "labelsFile": "1.txt"
       }
     ]
