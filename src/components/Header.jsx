@@ -42,7 +42,12 @@ export default function Header({
           }} 
           onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
         >
-          <span style={{ textTransform: 'lowercase', fontStyle: 'italic', fontWeight: 600 }}>e</span>-HKS
+          {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' && (
+            <span style={{ textTransform: 'lowercase', fontStyle: 'italic', fontWeight: 600 }}>
+              {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e'}
+            </span>
+          )}
+          {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' ? `-${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'}` : (import.meta.env.VITE_APP_SHORT_TITLE || 'HKS')}
         </span>
 
       </div>

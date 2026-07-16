@@ -22,7 +22,7 @@ export default function Sidebar({
     <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
       {/* Sidebar Header with Localized Title */}
       <div className="sidebar-header">
-        <img src="./icons/icon-192.png" alt="HKS Logo" className="logo-icon" />
+        <img src="./icons/icon-192.png" alt={`${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'} Logo`} className="logo-icon" />
         <div className="app-title-container">
           <h1 style={{ fontFamily: language === 'en' ? 'var(--font-en)' : 'var(--font-kn)' }}>
             {t.appTitle || 'ಹರಿಕಥಾಮೃತಸಾರ'}

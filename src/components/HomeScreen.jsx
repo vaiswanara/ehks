@@ -10,11 +10,16 @@ export default function HomeScreen({
       {/* Main Branding Section */}
       <div className="home-branding">
         <div className="home-logo-wrapper">
-          <img src="./icons/icon-192.png" alt="e-HKS Logo" className="home-logo" />
+          <img src="./icons/icon-192.png" alt={`${import.meta.env.VITE_APP_SHORT_TITLE_PREFIX || 'e'}-${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'} Logo`} className="home-logo" />
         </div>
         <div className="home-welcome-text">welcome to</div>
-        <h1 className="home-app-title"><span className="title-e">e</span>-HKS</h1>
-        <p className="home-app-subtitle">HARI KATHAAMRUTA SAARA DIGITAL COMPANION</p>
+        <h1 className="home-app-title">
+          {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' && (
+            <span className="title-e">{import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e'}</span>
+          )}
+          {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' ? `-${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'}` : (import.meta.env.VITE_APP_SHORT_TITLE || 'HKS')}
+        </h1>
+        <p className="home-app-subtitle">{(import.meta.env.VITE_APP_TITLE_EN || 'Hari Kathaamruta Saara').toUpperCase()} DIGITAL COMPANION</p>
       </div>
 
       {/* Language Selection Row */}

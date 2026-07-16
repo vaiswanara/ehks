@@ -59,60 +59,62 @@ const parseMarkdown = (markdownText) => {
 
 const uiTranslations = {
   kn: {
-    appTitle: 'ಹರಿಕಥಾಮೃತಸಾರ',
-    sandhisList: 'ಸಂಧಿಗಳು',
+    appTitle: import.meta.env.VITE_APP_TITLE_KN || 'ಹರಿಕಥಾಮೃತಸಾರ',
+    sandhisList: import.meta.env.VITE_APP_CHAPTERS_LABEL_KN || 'ಸಂಧಿಗಳು',
     menu: 'ಮೆನು',
     search: 'ಹುಡುಕು',
     bookmarks: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು',
     settings: 'ಸಂಯೋಜನೆಗಳು',
     preface: 'ಪೀಠಿಕೆ / PREFACE',
     comingSoon: 'ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ',
-    comingSoonDesc: '"{title}" ಪದ್ಯಗಳು ಸದ್ಯದಲ್ಲೇ ಲಭ್ಯವಾಗಲಿವೆ. ಧನ್ಯವಾದಗಳು!',
+    comingSoonDesc: `"{title}" ${import.meta.env.VITE_APP_VERSE_PLURAL_KN || 'ಪದ್ಯಗಳು'} ಸದ್ಯದಲ್ಲೇ ಲಭ್ಯವಾಗಲಿವೆ. ಧನ್ಯವಾದಗಳು!`,
     loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
     scrollView: 'ಸ್ಕ್ರೋಲ್ ವ್ಯೂ',
     focusMode: 'ಫೋಕಸ್ ಮೋಡ್',
-    sandhi: 'ಸಂಧಿ',
-    shloka: 'ಪದ್ಯ',
-    toastCopied: 'ಪದ್ಯ ನಕಲಿಸಲಾಗಿದೆ!',
+    sandhi: import.meta.env.VITE_APP_CHAPTER_SINGLE_KN || 'ಸಂಧಿ',
+    shloka: import.meta.env.VITE_APP_VERSE_SINGLE_KN || 'ಪದ್ಯ',
+    toastCopied: `${import.meta.env.VITE_APP_VERSE_SINGLE_KN || 'ಪದ್ಯ'} ನಕಲಿಸಲಾಗಿದೆ!`,
     toastCopyUnsupported: 'ನಕಲಿಸಲಾಗಿದೆ (ಹಂಚಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ)',
     toastBookmarkAdded: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ!',
     toastBookmarkRemoved: 'ಬುಕ್‌ಮಾರ್ಕ್‌ನಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ',
     bookmarksTitle: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು',
-    bookmarksSub: 'ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಪದ್ಯಗಳನ್ನು ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.',
+    bookmarksSub: `ನಿಮ್ಮ ಮೆಚ್ಚಿನ ${import.meta.env.VITE_APP_VERSE_PLURAL_KN || 'ಪದ್ಯಗಳನ್ನು'} ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.`,
     noBookmarksTitle: 'ಯಾವುದೇ ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳಿಲ್ಲ',
-    noBookmarksDesc: 'ಪದ್ಯದ ಮೇಲಿರುವ ಹೃದಯ (❤️) ಗುರುತನ್ನು ಒತ್ತುವ ಮೂಲಕ ಇಲ್ಲಿಗೆ ಉಳಿಸಿ.',
+    noBookmarksDesc: `${import.meta.env.VITE_APP_VERSE_SINGLE_KN || 'ಪದ್ಯ'}ದ ಮೇಲಿರುವ ಹೃದಯ (❤️) ಗುರುತನ್ನು ಒತ್ತುವ ಮೂಲಕ ಇಲ್ಲಿಗೆ ಉಳಿಸಿ.`,
     install: 'ಇನ್‌ಸ್ಟಾಲ್',
-    refresh: 'ರಿಫ್ರೆಶ್'
+    refresh: 'ರಿಫ್ರೆಶ್',
+    selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_KN || 'ಸಂಧಿ'}ಯನ್ನು ಆಯ್ಕೆಮಾಡಿ`
   },
   te: {
-    appTitle: 'హరి కథామృతసార',
-    sandhisList: 'సంధులు',
+    appTitle: import.meta.env.VITE_APP_TITLE_TE || 'హరి కథామృతసార',
+    sandhisList: import.meta.env.VITE_APP_CHAPTERS_LABEL_TE || 'సంధులు',
     menu: 'మెనూ',
     search: 'వెతుకు',
     bookmarks: 'బుక్‌మార్క్స్',
     settings: 'సెట్టింగ్స్',
     preface: 'పీఠిక / PREFACE',
     comingSoon: 'త్వరలో అందుబాటులోకి వస్తుంది',
-    comingSoonDesc: '"{title}" పద్యాలు ప్రస్తుతం టైపింగ్ లో ఉన్నాయి. త్వరలో అప్‌డేట్ చేయబడుతుంది!',
+    comingSoonDesc: `"{title}" ${import.meta.env.VITE_APP_VERSE_PLURAL_TE || 'పద్యాలు'} ప్రస్తుతం టైపింగ్ లో ఉన్నాయి. త్వరలో అప్‌డేట్ చేయబడుతుంది!`,
     loading: 'లోడ్ అవుతోంది...',
     scrollView: 'స్క్రోల్ వ్యూ',
-    focusMode: 'ఫోకస్ మోడ్',
-    sandhi: 'సంధి',
-    shloka: 'పద్యం',
-    toastCopied: 'పద్యం కాపీ చేయబడింది!',
+    focusMode: 'focus మోడ్',
+    sandhi: import.meta.env.VITE_APP_CHAPTER_SINGLE_TE || 'సంధి',
+    shloka: import.meta.env.VITE_APP_VERSE_SINGLE_TE || 'పద్యం',
+    toastCopied: `${import.meta.env.VITE_APP_VERSE_SINGLE_TE || 'పద్యం'} కాపీ చేయబడింది!`,
     toastCopyUnsupported: 'కాపీ చేయబడింది (షేర్ సపోర్ట్ లేదు)',
     toastBookmarkAdded: 'బుక్‌మార్క్‌లకు జోడించబడింది!',
     toastBookmarkRemoved: 'బుక్‌మార్క్ తీసివేయబడింది',
     bookmarksTitle: 'బుక్‌మార్క్స్',
-    bookmarksSub: 'మీరు కంఠస్థం చేయడానికి దాచుకున్న పద్యాలు ఇక్కడ ఉంటాయి.',
+    bookmarksSub: `మీరు కంఠస్థం చేయడానికి దాచుకున్న ${import.meta.env.VITE_APP_VERSE_PLURAL_TE || 'పద్యాలు'} ఇక్కడ ఉంటాయి.`,
     noBookmarksTitle: 'బుక్‌మార్క్‌లు ఏవీ లేవు',
-    noBookmarksDesc: 'పద్యం పైన ఉన్న గుండె (❤️) గుర్తును నొక్కడం ద్వారా ఇక్కడ సేవ్ చేసుకోండి.',
+    noBookmarksDesc: `${import.meta.env.VITE_APP_VERSE_SINGLE_TE || 'పద్యం'} పైన ఉన్న గుండె (❤️) గుర్తును నొక్కడం ద్వారా ఇక్కడ సేవ్ చేసుకోండి.`,
     install: 'ఇన్‌స్టాల్',
-    refresh: 'రిఫ్రెష్'
+    refresh: 'రిఫ్రెష్',
+    selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_TE || 'సంధి'} ఎంచుకోండి`
   },
   en: {
-    appTitle: 'Hari Kathaamruta Saara',
-    sandhisList: 'Sandhis',
+    appTitle: import.meta.env.VITE_APP_TITLE_EN || 'Hari Kathaamruta Saara',
+    sandhisList: import.meta.env.VITE_APP_CHAPTERS_LABEL_EN || 'Sandhis',
     menu: 'Menu',
     search: 'Search',
     bookmarks: 'Bookmarks',
@@ -123,22 +125,26 @@ const uiTranslations = {
     loading: 'Loading...',
     scrollView: 'Scroll View',
     focusMode: 'Focus Mode',
-    sandhi: 'Sandhi',
-    shloka: 'Padhya',
-    toastCopied: 'Padhya copied!',
+    sandhi: import.meta.env.VITE_APP_CHAPTER_SINGLE_EN || 'Sandhi',
+    shloka: import.meta.env.VITE_APP_VERSE_SINGLE_EN || 'Padhya',
+    toastCopied: `${import.meta.env.VITE_APP_VERSE_SINGLE_EN || 'Padhya'} copied!`,
     toastCopyUnsupported: 'Copied to clipboard (Share unsupported)',
     toastBookmarkAdded: 'Added to Bookmarks!',
     toastBookmarkRemoved: 'Removed from Bookmarks',
     bookmarksTitle: 'Bookmarks',
-    bookmarksSub: 'Access your favorite padhyas here.',
+    bookmarksSub: `Access your favorite ${import.meta.env.VITE_APP_VERSE_PLURAL_EN || 'padhyas'} here.`,
     noBookmarksTitle: 'No Bookmarks Yet',
-    noBookmarksDesc: 'Tap the heart (❤️) icon on any padhya to save it here for quick access.',
+    noBookmarksDesc: `Tap the heart (❤️) icon on any ${import.meta.env.VITE_APP_VERSE_SINGLE_EN || 'padhya'} to save it here for quick access.`,
     install: 'Install',
-    refresh: 'Refresh'
+    refresh: 'Refresh',
+    selectSandhi: `Select ${import.meta.env.VITE_APP_CHAPTER_SINGLE_EN || 'Sandhi'}`
   }
 };
 
 export default function App() {
+  const prefix = import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e';
+  const shortTitle = import.meta.env.VITE_APP_SHORT_TITLE || 'HKS';
+
   // Theme and Language State
   const [theme, setTheme] = useState(() => localStorage.getItem('has_theme') || 'light');
   const [language, setLanguage] = useState(() => localStorage.getItem('has_lang') || 'kn');
@@ -858,7 +864,7 @@ export default function App() {
             />
           ) : showHKS ? (
             <div className="hks-sandhi-grid-container" style={{ animation: 'fadeIn 0.3s ease-in-out' }}>
-              <h2 className="home-section-title" style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Select Sandhi</h2>
+              <h2 className="home-section-title" style={{ textAlign: 'center', marginBottom: '1.5rem' }}>{t.selectSandhi}</h2>
               <div className="home-sandhis-grid">
                 {sandhis.map((s) => (
                   <div
@@ -1040,13 +1046,13 @@ export default function App() {
         <div className="modal-overlay" onClick={() => setShowInstallModal(false)}>
           <div className="modal-content install-instructions-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Install <span style={{ fontStyle: 'italic' }}>e</span>-HKS</h3>
+              <h3>Install {prefix && <span style={{ fontStyle: 'italic' }}>{prefix}</span>}{prefix ? `-${shortTitle}` : shortTitle}</h3>
               <button className="btn-close" onClick={() => setShowInstallModal(false)}>&times;</button>
             </div>
 
             <div className="install-modal-body">
               <p className="install-intro-text">
-                Install <strong><em>e</em>-HKS</strong> on your device to enjoy full screen offline access, fast chanting speeds, and a complete app experience.
+                Install <strong>{prefix && <em>{prefix}</em>}{prefix ? `-${shortTitle}` : shortTitle}</strong> on your device to enjoy full screen offline access, fast chanting speeds, and a complete app experience.
               </p>
 
               {/* Android / Desktop Install Prompt */}
@@ -1104,7 +1110,7 @@ export default function App() {
           onClick={() => { setShowHKS(true); setShowHome(false); setShowBookmarks(false); }}
         >
           <span>🪷</span>
-          <label>HKS</label>
+          <label>{shortTitle}</label>
         </button>
         <button 
           className="mobile-nav-btn" 
