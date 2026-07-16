@@ -1,23 +1,25 @@
-const CACHE_NAME = 'hks-cache-v2';
+const CACHE_NAME = 'hks-cache-v2.1';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'data/sandhis.json',
-  'data/kn/1.md',
-  'data/te/1.md',
-  'data/de/1.md'
+  'data/sandhis.json'
 ];
 
 // Install Event - Precache key resources
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching core assets');
-      return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => {
+        console.log('[Service Worker] Caching core assets');
+        return cache.addAll(ASSETS_TO_CACHE);
+      })
+      .then(() => self.skipWaiting())
+      .catch((err) => {
+        console.error('[Service Worker] Install failed to cache assets:', err);
+      })
   );
 });
 
@@ -37,28 +39,45 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch Event - Stale-While-Revalidate strategy
+// Fetch Event - Stale-While-Revalidate strategy to prevent ERR_FAILED
 self.addEventListener('fetch', (event) => {
-  // Only handle HTTP/HTTPS requests (avoid chrome-extension:// etc.)
-  if (!event.request.url.startsWith(self.location.origin)) {
+  // Only handle GET requests from the same origin
+  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
     return;
   }
 
   event.respondWith(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.match(event.request).then((cachedResponse) => {
-        const fetchPromise = fetch(event.request).then((networkResponse) => {
-          // If response is valid, clone it and put in cache
+    caches.match(event.request).then((cachedResponse) => {
+      // Fetch fresh version in the background
+      const fetchPromise = fetch(event.request)
+        .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
-            cache.put(event.request, networkResponse.clone());
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
           }
           return networkResponse;
-        }).catch((err) => {
-          console.log('[Service Worker] Fetch failed, serving cached fallback if available', err);
+        })
+        .catch((err) => {
+          console.warn('[Service Worker] Network fetch failed:', err);
+          // Return undefined to let it fallback if cachedResponse is missing,
+          // but we handle navigation fallback below.
         });
 
-        // Return cached response if we have it, otherwise wait for network
-        return cachedResponse || fetchPromise;
+      // If we have a cached version, serve it instantly! (Ensures offline works)
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      // Otherwise, return the network fetch promise
+      return fetchPromise.then((res) => {
+        if (res) return res;
+        
+        // Navigation fallback for offline startup
+        if (event.request.mode === 'navigate') {
+          return caches.match('./') || caches.match('index.html');
+        }
       });
     })
   );
