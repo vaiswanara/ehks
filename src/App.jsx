@@ -344,6 +344,8 @@ export default function App() {
     setAudioTime(0);
     setAudioDuration(0);
     setActiveShlokaLabel(null);
+    setHasAudio(false);
+    setAudioTimestamps([]);
   };
 
   // Sync active shloka highlight based on playback currentTime
