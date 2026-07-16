@@ -597,38 +597,25 @@ export default function App() {
                       );
                       return (
                         <div key={shloka.id} className="shloka-block">
-                          {/* Inline Action Buttons */}
-                          <div className="shloka-block-actions">
-                            <button 
-                              className="shloka-action-btn" 
-                              onClick={() => handleCopyShloka(shloka)}
-                              title="Copy"
-                            >
-                              📋
-                            </button>
-                            <button 
-                              className="shloka-action-btn" 
-                              onClick={() => handleShareShloka(shloka)}
-                              title="Share"
-                            >
-                              🔗
-                            </button>
-                            <button 
-                              className={`shloka-action-btn ${isBookmarked ? 'bookmarked' : ''}`} 
-                              onClick={() => handleBookmarkToggle(shloka)}
-                              title="Bookmark"
-                            >
-                              {isBookmarked ? '❤️' : '🤍'}
-                            </button>
-                          </div>
-                          
-                          {/* Shloka Text Lines */}
+                          {/* Shloka Text Lines with Inline Bookmark */}
                           <div className="shloka-lines">
-                            {shloka.lines.map((line, lIdx) => (
-                              <div key={lIdx} className="shloka-line">
-                                {line}
-                              </div>
-                            ))}
+                            {shloka.lines.map((line, lIdx) => {
+                              const isLastLine = lIdx === shloka.lines.length - 1;
+                              return (
+                                <div key={lIdx} className="shloka-line">
+                                  {line}
+                                  {isLastLine && (
+                                    <button 
+                                      className={`shloka-inline-favorite-btn ${isBookmarked ? 'bookmarked' : ''}`}
+                                      onClick={() => handleBookmarkToggle(shloka)}
+                                      title={isBookmarked ? "Remove Bookmark" : "Add Bookmark"}
+                                    >
+                                      {isBookmarked ? '♥' : '♡'}
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       );
