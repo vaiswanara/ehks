@@ -96,17 +96,19 @@ export default function Header({
               <button 
                 className="btn-header-flat" 
                 onClick={onInstallClick}
-                title="Install App"
+                title={t.install}
               >
-                📥
+                <span>📥</span>
+                <span className="flat-btn-label">{t.install}</span>
               </button>
             )}
             <button 
               className="btn-header-flat" 
               onClick={handleRefresh}
-              title="Check for updates / Refresh"
+              title={t.refresh}
             >
               <span className={updateAvailable ? 'animate-sync' : ''} style={{ display: 'inline-block' }}>🔄</span>
+              <span className="flat-btn-label">{t.refresh}</span>
             </button>
           </>
         )}

@@ -80,7 +80,9 @@ const uiTranslations = {
     bookmarksTitle: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು',
     bookmarksSub: 'ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಪದ್ಯಗಳನ್ನು ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.',
     noBookmarksTitle: 'ಯಾವುದೇ ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳಿಲ್ಲ',
-    noBookmarksDesc: 'ಪದ್ಯದ ಮೇಲಿರುವ ಹೃದಯ (❤️) ಗುರುತನ್ನು ಒತ್ತುವ ಮೂಲಕ ಇಲ್ಲಿಗೆ ಉಳಿಸಿ.'
+    noBookmarksDesc: 'ಪದ್ಯದ ಮೇಲಿರುವ ಹೃದಯ (❤️) ಗುರುತನ್ನು ಒತ್ತುವ ಮೂಲಕ ಇಲ್ಲಿಗೆ ಉಳಿಸಿ.',
+    install: 'ಇನ್‌ಸ್ಟಾಲ್',
+    refresh: 'ರಿಫ್ರೆಶ್'
   },
   te: {
     appTitle: 'హరి కథామృతసార',
@@ -104,7 +106,9 @@ const uiTranslations = {
     bookmarksTitle: 'బుక్‌మార్క్స్',
     bookmarksSub: 'మీరు కంఠస్థం చేయడానికి దాచుకున్న పద్యాలు ఇక్కడ ఉంటాయి.',
     noBookmarksTitle: 'బుక్‌మార్క్‌లు ఏవీ లేవు',
-    noBookmarksDesc: 'పద్యం పైన ఉన్న గుండె (❤️) గుర్తును నొక్కడం ద్వారా ఇక్కడ సేవ్ చేసుకోండి.'
+    noBookmarksDesc: 'పద్యం పైన ఉన్న గుండె (❤️) గుర్తును నొక్కడం ద్వారా ఇక్కడ సేవ్ చేసుకోండి.',
+    install: 'ఇన్‌స్టాల్',
+    refresh: 'రిఫ్రెష్'
   },
   en: {
     appTitle: 'Hari Kathaamruta Saara',
@@ -128,7 +132,9 @@ const uiTranslations = {
     bookmarksTitle: 'Bookmarks',
     bookmarksSub: 'Access your favorite padhyas here.',
     noBookmarksTitle: 'No Bookmarks Yet',
-    noBookmarksDesc: 'Tap the heart (❤️) icon on any padhya to save it here for quick access.'
+    noBookmarksDesc: 'Tap the heart (❤️) icon on any padhya to save it here for quick access.',
+    install: 'Install',
+    refresh: 'Refresh'
   }
 };
 
