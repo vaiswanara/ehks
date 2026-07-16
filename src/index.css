@@ -1405,12 +1405,7 @@ body {
   100% { transform: scale(1); }
 }
 
-@media (max-width: 600px) {
-  .shloka-block {
-    padding-bottom: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-}
+
 
 /* Cardless Layout styles */
 .preface-no-card {
@@ -1438,9 +1433,9 @@ body {
 
 .no-card-block {
   position: relative;
-  padding-bottom: 1.75rem;
-  margin-bottom: 1.75rem;
-  border-bottom: 1px dashed var(--border-color);
+  padding-bottom: 0.8rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border-color);
   width: 100%;
 }
 
