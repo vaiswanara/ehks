@@ -588,19 +588,52 @@ export default function App() {
               
               {/* Shlokas Area */}
               {viewMode === 'scroll' ? (
-                /* Continuous Scroll Mode */
-                <div className="shlokas-list">
-                  {currentSandhiData.shlokas.map((shloka) => (
-                    <ShlokaCard
-                      key={shloka.id}
-                      shloka={shloka}
-                      isBookmarked={bookmarks.some(b => b.sandhiId === selectedSandhiId && b.shlokaId === shloka.id)}
-                      onBookmarkToggle={handleBookmarkToggle}
-                      onCopy={handleCopyShloka}
-                      onShare={handleShareShloka}
-                      language={language}
-                    />
-                  ))}
+                /* Continuous Scroll Mode inside a single card */
+                <div className="shloka-card combined-shlokas-card">
+                  <div className="combined-shlokas-list">
+                    {currentSandhiData.shlokas.map((shloka) => {
+                      const isBookmarked = bookmarks.some(
+                        b => b.sandhiId === selectedSandhiId && b.shlokaId === shloka.id
+                      );
+                      return (
+                        <div key={shloka.id} className="shloka-block">
+                          {/* Inline Action Buttons */}
+                          <div className="shloka-block-actions">
+                            <button 
+                              className="shloka-action-btn" 
+                              onClick={() => handleCopyShloka(shloka)}
+                              title="Copy"
+                            >
+                              📋
+                            </button>
+                            <button 
+                              className="shloka-action-btn" 
+                              onClick={() => handleShareShloka(shloka)}
+                              title="Share"
+                            >
+                              🔗
+                            </button>
+                            <button 
+                              className={`shloka-action-btn ${isBookmarked ? 'bookmarked' : ''}`} 
+                              onClick={() => handleBookmarkToggle(shloka)}
+                              title="Bookmark"
+                            >
+                              {isBookmarked ? '❤️' : '🤍'}
+                            </button>
+                          </div>
+                          
+                          {/* Shloka Text Lines */}
+                          <div className="shloka-lines">
+                            {shloka.lines.map((line, lIdx) => (
+                              <div key={lIdx} className="shloka-line">
+                                {line}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : (
                 /* One-by-One Focus Mode */
