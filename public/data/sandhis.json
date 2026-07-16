@@ -11,14 +11,14 @@
       {
         "id": "female",
         "name": "Female",
-        "audioFile": "1_female.m4a",
-        "labelsFile": "1.txt"
+        "audioFile": "1/1_female.m4a",
+        "labelsFile": "1/1.txt"
       },
       {
         "id": "male",
         "name": "Male",
-        "audioFile": "1_male.m4a",
-        "labelsFile": "1.txt"
+        "audioFile": "1/1_male.m4a",
+        "labelsFile": "1/1.txt"
       }
     ]
   },
