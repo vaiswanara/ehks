@@ -1406,13 +1406,62 @@ body {
 }
 
 @media (max-width: 600px) {
-  .combined-shlokas-card {
-    padding: 1.5rem 1.25rem;
-  }
   .shloka-block {
     padding-bottom: 1.5rem;
     margin-bottom: 1.5rem;
   }
+}
+
+/* Cardless Layout styles */
+.preface-no-card {
+  margin-bottom: 2.25rem;
+  padding: 0;
+  width: 100%;
+}
+
+.preface-label-badge {
+  font-family: var(--font-en);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 0.75rem;
+  border-left: 3px solid var(--gold);
+  padding-left: 0.5rem;
+}
+
+.shlokas-no-card-container {
+  width: 100%;
+  padding: 0;
+}
+
+.no-card-block {
+  position: relative;
+  padding-bottom: 1.75rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px dashed var(--border-color);
+  width: 100%;
+}
+
+.no-card-block:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+/* Force each line to stay on a single row */
+.shloka-line {
+  white-space: nowrap !important;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  display: block;
+}
+
+.shloka-line::-webkit-scrollbar {
+  display: none;
 }
 
 

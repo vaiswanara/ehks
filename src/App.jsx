@@ -568,18 +568,12 @@ export default function App() {
               </div>
 
               {currentSandhiData.preface.length > 0 && (
-                <div style={{ marginBottom: '1.5rem' }}>
-                  <div className="shloka-card preface-card-styled">
-                    <div className="shloka-card-header">
-                      <span className="shloka-number-badge">
-                        {t.preface}
-                      </span>
-                    </div>
-                    <div className="shloka-lines">
-                      {currentSandhiData.preface.map((line, idx) => (
-                        <p key={idx} className="shloka-line">{line}</p>
-                      ))}
-                    </div>
+                <div className="preface-no-card">
+                  <div className="preface-label-badge">{t.preface}</div>
+                  <div className="shloka-lines">
+                    {currentSandhiData.preface.map((line, idx) => (
+                      <div key={idx} className="shloka-line">{line}</div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -588,15 +582,15 @@ export default function App() {
               
               {/* Shlokas Area */}
               {viewMode === 'scroll' ? (
-                /* Continuous Scroll Mode inside a single card */
-                <div className="shloka-card combined-shlokas-card">
+                /* Continuous Scroll Mode directly on the page, no cards */
+                <div className="shlokas-no-card-container">
                   <div className="combined-shlokas-list">
                     {currentSandhiData.shlokas.map((shloka) => {
                       const isBookmarked = bookmarks.some(
                         b => b.sandhiId === selectedSandhiId && b.shlokaId === shloka.id
                       );
                       return (
-                        <div key={shloka.id} className="shloka-block">
+                        <div key={shloka.id} className="shloka-block no-card-block">
                           {/* Shloka Text Lines with Inline Bookmark */}
                           <div className="shloka-lines">
                             {shloka.lines.map((line, lIdx) => {
