@@ -338,16 +338,18 @@ export default function App() {
       
       audio.addEventListener('loadedmetadata', () => {
         setAudioDuration(audio.duration);
+        audio.currentTime = targetTime;
       });
       
       audio.addEventListener('ended', () => {
         setIsAudioPlaying(false);
         setActiveShlokaLabel(null);
       });
+    } else {
+      audioRef.current.currentTime = targetTime;
     }
     
     audioRef.current.playbackRate = audioSpeed;
-    audioRef.current.currentTime = targetTime;
     setAudioTime(targetTime);
     
     audioRef.current.play()
@@ -386,7 +388,6 @@ export default function App() {
         const audio = new Audio(`./audio/${track.audioFile}`);
         audioRef.current = audio;
         audio.playbackRate = audioSpeed;
-        audio.currentTime = currentPosition;
         setAudioTime(currentPosition);
 
         audio.addEventListener('timeupdate', () => {
@@ -395,6 +396,7 @@ export default function App() {
         
         audio.addEventListener('loadedmetadata', () => {
           setAudioDuration(audio.duration);
+          audio.currentTime = currentPosition;
         });
         
         audio.addEventListener('ended', () => {
