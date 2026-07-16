@@ -206,6 +206,8 @@ export default function App() {
   const [hasAudio, setHasAudio] = useState(false);
   const [audioTimestamps, setAudioTimestamps] = useState([]);
   const [activeShlokaLabel, setActiveShlokaLabel] = useState(null);
+  const [selectedTrack, setSelectedTrack] = useState(null);
+  const [availableTracks, setAvailableTracks] = useState([]);
 
   // Parse TSV label timestamps from Audacity
   const parseLabels = (tsvText) => {
@@ -227,8 +229,10 @@ export default function App() {
   };
 
   const handlePlayPause = () => {
+    if (!selectedTrack) return;
+    
     if (!audioRef.current) {
-      const audio = new Audio(`./audio/${selectedSandhiId}.m4a`);
+      const audio = new Audio(`./audio/${selectedTrack.audioFile}`);
       audioRef.current = audio;
       audio.playbackRate = audioSpeed;
       
@@ -290,7 +294,7 @@ export default function App() {
   };
 
   const handleShlokaClick = (label) => {
-    if (!hasAudio || audioTimestamps.length === 0) return;
+    if (!hasAudio || audioTimestamps.length === 0 || !selectedTrack) return;
     
     const stamp = audioTimestamps.find(t => t.label === label);
     if (!stamp) return;
@@ -298,7 +302,7 @@ export default function App() {
     const targetTime = stamp.start;
     
     if (!audioRef.current) {
-      const audio = new Audio(`./audio/${selectedSandhiId}.m4a`);
+      const audio = new Audio(`./audio/${selectedTrack.audioFile}`);
       audioRef.current = audio;
       
       audio.addEventListener('timeupdate', () => {
@@ -328,6 +332,64 @@ export default function App() {
       });
   };
 
+  const handleTrackChange = (trackId) => {
+    const track = availableTracks.find(t => t.id === trackId);
+    if (!track) return;
+
+    const wasPlaying = isAudioPlaying;
+    const currentPosition = audioTime;
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
+    setSelectedTrack(track);
+
+    fetch(`./audio/${track.labelsFile}`)
+      .then(res => {
+        if (!res.ok) throw new Error('No labels');
+        return res.text();
+      })
+      .then(tsvText => {
+        const parsed = parseLabels(tsvText);
+        setAudioTimestamps(parsed);
+        setHasAudio(true);
+
+        const audio = new Audio(`./audio/${track.audioFile}`);
+        audioRef.current = audio;
+        audio.playbackRate = audioSpeed;
+        audio.currentTime = currentPosition;
+        setAudioTime(currentPosition);
+
+        audio.addEventListener('timeupdate', () => {
+          setAudioTime(audio.currentTime);
+        });
+        
+        audio.addEventListener('loadedmetadata', () => {
+          setAudioDuration(audio.duration);
+        });
+        
+        audio.addEventListener('ended', () => {
+          setIsAudioPlaying(false);
+          setActiveShlokaLabel(null);
+        });
+
+        if (wasPlaying) {
+          audio.play().then(() => {
+            setIsAudioPlaying(true);
+          }).catch(err => {
+            console.error('Audio play resumption failed:', err);
+          });
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to change audio track:', err);
+        setHasAudio(false);
+        setAudioTimestamps([]);
+      });
+  };
+
   const formatTime = (secs) => {
     if (isNaN(secs)) return '0:00';
     const minutes = Math.floor(secs / 60);
@@ -346,6 +408,8 @@ export default function App() {
     setActiveShlokaLabel(null);
     setHasAudio(false);
     setAudioTimestamps([]);
+    setSelectedTrack(null);
+    setAvailableTracks([]);
   };
 
   // Sync active shloka highlight based on playback currentTime
@@ -540,8 +604,12 @@ export default function App() {
       });
 
     // Check JSON configuration for audio availability
-    if (activeSandhi.hasAudio) {
-      fetch(`./audio/${selectedSandhiId}.txt`)
+    if (activeSandhi.audioTracks && activeSandhi.audioTracks.length > 0) {
+      const defaultTrack = activeSandhi.audioTracks[0];
+      setAvailableTracks(activeSandhi.audioTracks);
+      setSelectedTrack(defaultTrack);
+
+      fetch(`./audio/${defaultTrack.labelsFile}`)
         .then(res => {
           if (!res.ok) throw new Error('No audio');
           return res.text();
@@ -559,6 +627,8 @@ export default function App() {
     } else {
       setHasAudio(false);
       setAudioTimestamps([]);
+      setSelectedTrack(null);
+      setAvailableTracks([]);
     }
   }, [selectedSandhiId, language, sandhis]);
 
@@ -976,6 +1046,23 @@ export default function App() {
               >
                 {isAudioPlaying ? '⏸️' : '▶️'}
               </button>
+              
+              {availableTracks.length > 1 && (
+                <div className="audio-track-select-container">
+                  <select 
+                    className="audio-track-select"
+                    value={selectedTrack?.id || ''}
+                    onChange={(e) => handleTrackChange(e.target.value)}
+                    title="Choose Vocalist"
+                  >
+                    {availableTracks.map((track) => (
+                      <option key={track.id} value={track.id}>
+                        {track.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               
               <div className="audio-speed-btn-container">
                 <div className="speed-control-group">

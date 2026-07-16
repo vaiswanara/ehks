@@ -7,7 +7,20 @@
       "de": "मंगळाचरण संधि"
     },
     "file": "1.md",
-    "hasAudio": true
+    "audioTracks": [
+      {
+        "id": "male",
+        "name": "Male",
+        "audioFile": "1_male.m4a",
+        "labelsFile": "1.txt"
+      },
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "1_female.m4a",
+        "labelsFile": "1.txt"
+      }
+    ]
   },
   {
     "id": 2,

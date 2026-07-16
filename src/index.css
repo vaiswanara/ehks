@@ -1680,6 +1680,46 @@ body {
     height: 38px;
     font-size: 1.1rem;
   }
+
+  .audio-track-select {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+}
+
+/* Track Selector Dropdown Styling */
+.audio-track-select-container {
+  display: flex;
+  align-items: center;
+}
+
+.audio-track-select {
+  font-family: var(--font-en);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 1.75rem 0.4rem 0.75rem;
+  border-radius: 20px;
+  background: var(--border-color);
+  color: var(--text-primary);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 14px;
+}
+
+.dark-theme .audio-track-select {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.05);
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ccc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.audio-track-select:focus {
+  border-color: var(--gold);
 }
 
 
