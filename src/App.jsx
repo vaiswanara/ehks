@@ -953,14 +953,7 @@ export default function App() {
       {hasAudio && !showHome && !showBookmarks && (
         <div className="floating-audio-player">
           <div className="audio-player-controls">
-            <button 
-              className="audio-control-btn play-pause-btn"
-              onClick={handlePlayPause}
-              title={isAudioPlaying ? 'Pause' : 'Play'}
-            >
-              {isAudioPlaying ? '⏸️' : '▶️'}
-            </button>
-            
+            {/* Time progress bar row */}
             <div className="audio-time-container">
               <span className="audio-time-text">{formatTime(audioTime)}</span>
               <input 
@@ -974,25 +967,36 @@ export default function App() {
               <span className="audio-time-text">{formatTime(audioDuration)}</span>
             </div>
             
-            <div className="audio-speed-btn-container">
-              <div className="speed-control-group">
-                <button 
-                  className="speed-step-btn" 
-                  onClick={handleSpeedDecrease}
-                  disabled={audioSpeed <= 0.5}
-                  title="Decrease Speed"
-                >
-                  -
-                </button>
-                <span className="speed-display-text">{audioSpeed.toFixed(1)}x</span>
-                <button 
-                  className="speed-step-btn" 
-                  onClick={handleSpeedIncrease}
-                  disabled={audioSpeed >= 1.5}
-                  title="Increase Speed"
-                >
-                  +
-                </button>
+            {/* Buttons control row */}
+            <div className="audio-actions-container">
+              <button 
+                className="audio-control-btn play-pause-btn"
+                onClick={handlePlayPause}
+                title={isAudioPlaying ? 'Pause' : 'Play'}
+              >
+                {isAudioPlaying ? '⏸️' : '▶️'}
+              </button>
+              
+              <div className="audio-speed-btn-container">
+                <div className="speed-control-group">
+                  <button 
+                    className="speed-step-btn" 
+                    onClick={handleSpeedDecrease}
+                    disabled={audioSpeed <= 0.5}
+                    title="Decrease Speed"
+                  >
+                    -
+                  </button>
+                  <span className="speed-display-text">{audioSpeed.toFixed(1)}x</span>
+                  <button 
+                    className="speed-step-btn" 
+                    onClick={handleSpeedIncrease}
+                    disabled={audioSpeed >= 1.5}
+                    title="Increase Speed"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
           </div>
