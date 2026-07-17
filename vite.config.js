@@ -2,11 +2,25 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
+import { execFileSync } from 'child_process'
 import { fileURLToPath } from 'url'
 
 // Get __dirname in ES module scope
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
+
+const getGitBuild = () => {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
+
+  try {
+    return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], {
+      cwd: __dirname,
+      encoding: 'utf8'
+    }).trim()
+  } catch {
+    return 'local'
+  }
+}
 
 // Custom plugin to bump service worker cache version and inject assets on build
 const bumpServiceWorker = () => {
@@ -54,5 +68,8 @@ const bumpServiceWorker = () => {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), bumpServiceWorker()],
+  define: {
+    __GIT_BUILD__: JSON.stringify(getGitBuild())
+  },
   base: './',
 })

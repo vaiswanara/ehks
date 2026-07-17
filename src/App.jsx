@@ -1187,6 +1187,7 @@ export default function App() {
               language={language}
               setLanguage={setLanguage}
               version={appVersion}
+              gitBuild={__GIT_BUILD__}
               onStartClick={() => {
                 setShowHKS(true);
                 setShowHome(false);

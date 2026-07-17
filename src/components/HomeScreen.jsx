@@ -4,7 +4,8 @@ export default function HomeScreen({
   language,
   setLanguage,
   onStartClick,
-  version
+  version,
+  gitBuild
 }) {
   return (
     <div className="home-screen-container" style={{ paddingTop: '0.5rem' }}>
@@ -59,20 +60,22 @@ export default function HomeScreen({
         <button className="home-start-btn" onClick={onStartClick} style={{ padding: '0.7rem 3.5rem' }}>
           Start
         </button>
-        {version && (
-          <span 
-            className="app-version-display" 
-            style={{ 
-              fontSize: '0.65rem', 
-              color: 'var(--text-secondary)', 
-              opacity: 0.55, 
+        {(version || gitBuild) && (
+          <div
+            className="app-version-display"
+            style={{
+              fontSize: '0.65rem',
+              color: 'var(--text-secondary)',
+              opacity: 0.55,
               fontWeight: 500,
               marginTop: '0.1rem',
-              letterSpacing: '0.03rem'
+              letterSpacing: '0.03rem',
+              textAlign: 'center'
             }}
           >
-            Version {version}
-          </span>
+            {version && <div>Version {version}</div>}
+            {gitBuild && <div>git build: {gitBuild}</div>}
+          </div>
         )}
       </div>
     </div>
