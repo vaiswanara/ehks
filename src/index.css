@@ -1853,3 +1853,57 @@ body {
   color: #121212;
   background: linear-gradient(135deg, var(--gold) 0%, #FFD700 100%);
 }
+
+/* Audio Download Feature Styles */
+.audio-download-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10px;
+}
+
+.audio-download-progress {
+  font-family: monospace;
+  font-weight: bold;
+  animation: pulse-gold 1.5s infinite ease-in-out;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.15);
+  font-size: 0.85rem;
+}
+
+.download-btn, .delete-download-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(128, 128, 128, 0.08) !important;
+}
+
+.download-btn:hover {
+  background: rgba(212, 175, 55, 0.15) !important;
+  transform: scale(1.1);
+}
+
+.delete-download-btn:hover {
+  background: rgba(255, 69, 58, 0.15) !important;
+  transform: scale(1.1);
+}
+
+@keyframes pulse-gold {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+}

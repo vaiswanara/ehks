@@ -83,7 +83,10 @@ const uiTranslations = {
     noBookmarksDesc: `${import.meta.env.VITE_APP_VERSE_SINGLE_KN || 'ಪದ್ಯ'}ದ ಮೇಲಿರುವ ಹೃದಯ (❤️) ಗುರುತನ್ನು ಒತ್ತುವ ಮೂಲಕ ಇಲ್ಲಿಗೆ ಉಳಿಸಿ.`,
     install: 'ಇನ್‌ಸ್ಟಾಲ್',
     refresh: 'ರಿಫ್ರೆಶ್',
-    selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_KN || 'ಸಂಧಿ'}ಯನ್ನು ಆಯ್ಕೆಮಾಡಿ`
+    selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_KN || 'ಸಂಧಿ'}ಯನ್ನು ಆಯ್ಕೆಮಾಡಿ`,
+    downloadAudio: 'ಆಡಿಯೋ ಡೌನ್‌ಲೋಡ್',
+    deleteAudio: 'ಡೌನ್‌ಲೋಡ್ ತೆಗೆದುಹಾಕಿ',
+    downloading: 'ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ'
   },
   te: {
     appTitle: import.meta.env.VITE_APP_TITLE_TE || 'హరి కథామృతసార',
@@ -110,7 +113,10 @@ const uiTranslations = {
     noBookmarksDesc: `${import.meta.env.VITE_APP_VERSE_SINGLE_TE || 'పద్యం'} పైన ఉన్న గుండె (❤️) గుర్తును నొక్కడం ద్వారా ఇక్కడ సేవ్ చేసుకోండి.`,
     install: 'ఇన్‌స్టాల్',
     refresh: 'రిఫ్రెష్',
-    selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_TE || 'సంధి'} ఎంచుకోండి`
+    selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_TE || 'సంధి'} ఎంచుకోండి`,
+    downloadAudio: 'ఆడియో డౌన్‌లోడ్',
+    deleteAudio: 'డౌన్‌లోడ్ తీసివేయి',
+    downloading: 'డౌన్‌లోడ్ అవుతోంది'
   },
   en: {
     appTitle: import.meta.env.VITE_APP_TITLE_EN || 'Hari Kathaamruta Saara',
@@ -137,7 +143,10 @@ const uiTranslations = {
     noBookmarksDesc: `Tap the heart (❤️) icon on any ${import.meta.env.VITE_APP_VERSE_SINGLE_EN || 'padhya'} to save it here for quick access.`,
     install: 'Install',
     refresh: 'Refresh',
-    selectSandhi: `Select ${import.meta.env.VITE_APP_CHAPTER_SINGLE_EN || 'Sandhi'}`
+    selectSandhi: `Select ${import.meta.env.VITE_APP_CHAPTER_SINGLE_EN || 'Sandhi'}`,
+    downloadAudio: 'Download Audio',
+    deleteAudio: 'Remove Download',
+    downloading: 'Downloading'
   }
 };
 
@@ -175,6 +184,10 @@ export default function App() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [appVersion, setAppVersion] = useState('v3.1');
+  // Offline Audio Download states
+  const [downloadedAudios, setDownloadedAudios] = useState(new Set()); // Set of sandhiIds
+  const [downloadingProgress, setDownloadingProgress] = useState({}); // { sandhiId: 0-100 }
+  const AUDIO_DOWNLOAD_CACHE = 'hks-audio-downloads-v1';
   
   const triggerAndroidInstall = () => {
     if (deferredPrompt) {
@@ -234,6 +247,7 @@ export default function App() {
   // Audio Player States
   const audioRef = useRef(null);
   const pendingAutoPlayRef = useRef(false); // carries user gesture intent across async audio setup
+  const blobUrlsRef = useRef({}); // { sandhiId: blobUrl } — pre-created Blob URLs for downloaded audio
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
@@ -313,6 +327,130 @@ export default function App() {
     return timestamps.sort((a, b) => a.start - b.start);
   };
 
+  // Scan Cache API to find already-downloaded audio files, pre-populate blob URLs,
+  // and update downloadedAudios state.
+  useEffect(() => {
+    if (sandhis.length === 0) return;
+    const checkCachedAudios = async () => {
+      try {
+        const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
+        const downloaded = new Set();
+        for (const s of sandhis) {
+          if (s.audioTracks && s.audioTracks.length > 0) {
+            const track = s.audioTracks[0];
+            const cached = await cache.match(`./audio/${track.audioFile}`);
+            if (cached) {
+              downloaded.add(s.id);
+              const blob = await cached.blob();
+              blobUrlsRef.current[s.id] = URL.createObjectURL(blob);
+            }
+          }
+        }
+        setDownloadedAudios(downloaded);
+      } catch (e) {
+        console.error("Error loading cached audios:", e);
+      }
+    };
+    checkCachedAudios();
+  }, [sandhis]);
+
+  const downloadAudio = async (sandhiId, track) => {
+    if (downloadingProgress[sandhiId] !== undefined) return;
+    setDownloadingProgress(prev => ({ ...prev, [sandhiId]: 0 }));
+
+    try {
+      const url = `./audio/${track.audioFile}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Network response was not OK");
+
+      const contentLength = response.headers.get('content-length');
+      const total = contentLength ? parseInt(contentLength, 10) : 0;
+
+      if (!total) {
+        // Fallback if content-length is missing
+        const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
+        await cache.put(url, response.clone());
+        const blob = await response.blob();
+        blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
+        setDownloadedAudios(prev => {
+          const next = new Set(prev);
+          next.add(sandhiId);
+          return next;
+        });
+        showToast("Audio downloaded successfully!");
+        return;
+      }
+
+      const reader = response.body.getReader();
+      let loaded = 0;
+      const chunks = [];
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        loaded += value.length;
+        const progress = Math.round((loaded / total) * 100);
+        setDownloadingProgress(prev => ({ ...prev, [sandhiId]: progress }));
+      }
+
+      const blob = new Blob(chunks);
+      const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
+      const cacheResponse = new Response(blob, {
+        headers: {
+          'Content-Type': 'audio/mp4',
+          'Content-Length': blob.size.toString(),
+          'Accept-Ranges': 'bytes'
+        }
+      });
+      await cache.put(url, cacheResponse);
+
+      blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
+      setDownloadedAudios(prev => {
+        const next = new Set(prev);
+        next.add(sandhiId);
+        return next;
+      });
+      showToast("Audio downloaded for offline play!");
+    } catch (e) {
+      console.error("Download failed:", e);
+      showToast("Download failed. Please try again.");
+    } finally {
+      setDownloadingProgress(prev => {
+        const next = { ...prev };
+        delete next[sandhiId];
+        return next;
+      });
+    }
+  };
+
+  const deleteDownloadedAudio = async (sandhiId, track) => {
+    try {
+      const url = `./audio/${track.audioFile}`;
+      const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
+      const deleted = await cache.delete(url);
+      if (deleted) {
+        if (blobUrlsRef.current[sandhiId]) {
+          URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
+          delete blobUrlsRef.current[sandhiId];
+        }
+        setDownloadedAudios(prev => {
+          const next = new Set(prev);
+          next.delete(sandhiId);
+          return next;
+        });
+        showToast("Audio deleted from device.");
+        
+        // Reset audio if playing this deleted track
+        if (selectedSandhiId === sandhiId && audioRef.current) {
+          stopAndResetAudio();
+        }
+      }
+    } catch (e) {
+      console.error("Failed to delete audio:", e);
+    }
+  };
+
   // Helper to initialize HTML5 Audio cleanly and avoid race conditions (especially on Android)
   const initializeAudio = (track, targetTime = 0, autoPlay = true) => {
     if (audioRef.current) {
@@ -321,12 +459,13 @@ export default function App() {
       audioRef.current = null;
     }
 
-    // Use Media Fragment URL (#t=N) so the browser fetches from targetTime instead of 0.
-    // Combined with explicit .load(), this forces Android Chrome to re-initialize
-    // the audio pipeline and respect the fragment position before playback.
-    const fragmentSuffix = targetTime > 0 ? `#t=${targetTime}` : '';
+    // If this sandhi's audio was downloaded, use its local Blob URL — seeking is instant
+    // with no network dependency, permanently fixing the Android seek issue.
+    // Otherwise fall back to network streaming with Media Fragment URL hint.
+    const blobUrl = blobUrlsRef.current[selectedSandhiId];
+    const fragmentSuffix = (!blobUrl && targetTime > 0) ? `#t=${targetTime}` : '';
     const audio = new Audio();
-    audio.src = `./audio/${track.audioFile}${fragmentSuffix}`;
+    audio.src = blobUrl ? blobUrl : `./audio/${track.audioFile}${fragmentSuffix}`;
     audio.preload = 'auto';
     audio.playbackRate = audioSpeed;
     audioRef.current = audio;
@@ -799,10 +938,21 @@ export default function App() {
           if (!res.ok) throw new Error('No audio');
           return res.text();
         })
-        .then(text => {
+        .then(async text => {
           const parsed = parseLabels(text);
           setAudioTimestamps(parsed);
           setHasAudio(true);
+          // Pre-populate blob URL if audio is downloaded (makes seeking instant on Android)
+          if (!blobUrlsRef.current[activeSandhi.id]) {
+            try {
+              const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
+              const cached = await cache.match(`./audio/${defaultTrack.audioFile}`);
+              if (cached) {
+                const blob = await cached.blob();
+                blobUrlsRef.current[activeSandhi.id] = URL.createObjectURL(blob);
+              }
+            } catch (_) {}
+          }
           // Auto-play immediately if the user selected this sandhi by clicking
           // (pendingAutoPlayRef carries the user gesture intent from the click handler)
           if (pendingAutoPlayRef.current) {
@@ -986,7 +1136,7 @@ export default function App() {
       />
       
       {/* Main View Area */}
-      <div className={`main-content ${hasAudio && !showHome && !showBookmarks && !showHKS && viewMode !== 'focus' ? 'has-audio-player' : ''}`}>
+      <div className={`main-content ${hasAudio && !showHome && !showBookmarks && !showHKS ? 'has-audio-player' : ''}`}>
         <Header
           toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           openSearch={() => setSearchOpen(true)}
@@ -1258,27 +1408,20 @@ export default function App() {
       )}
 
       {/* Mobile Bottom Navigation Bar */}
-      <div className="mobile-bottom-nav">
+      <div className="mobile-nav-bar">
         <button 
           className={`mobile-nav-btn ${showHome ? 'active' : ''}`}
           onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
         >
           <span>🏠</span>
-          <label>Home</label>
+          <label>{t.menu}</label>
         </button>
         <button 
-          className={`mobile-nav-btn ${showHKS ? 'active' : ''}`}
+          className={`mobile-nav-btn ${showHKS && !showHome && !showBookmarks ? 'active' : ''}`}
           onClick={() => { setShowHKS(true); setShowHome(false); setShowBookmarks(false); }}
         >
-          <span>🪷</span>
-          <label>{shortTitle}</label>
-        </button>
-        <button 
-          className="mobile-nav-btn" 
-          onClick={() => setSearchOpen(true)}
-        >
-          <span>🔍</span>
-          <label>{t.search}</label>
+          <span>📖</span>
+          <label>{t.sandhisList}</label>
         </button>
         <button 
           className={`mobile-nav-btn ${showBookmarks ? 'active' : ''}`} 
@@ -1297,7 +1440,7 @@ export default function App() {
       </div>
 
       {/* Floating Audio Player Bar */}
-      {hasAudio && !showHome && !showBookmarks && !showHKS && viewMode !== 'focus' && (
+      {hasAudio && !showHome && !showBookmarks && !showHKS && (
         <div className="floating-audio-player">
           <div className="audio-player-controls">
             {/* Time progress bar row */}
@@ -1323,6 +1466,34 @@ export default function App() {
               >
                 {isAudioPlaying ? '⏸️' : '▶️'}
               </button>
+              
+              {selectedTrack && (
+                <div className="audio-download-container" style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '8px' }}>
+                  {downloadingProgress[selectedSandhiId] !== undefined ? (
+                    <span className="audio-download-progress" style={{ fontSize: '0.85rem', color: 'var(--gold)' }} title="Downloading...">
+                      ⏳ {downloadingProgress[selectedSandhiId]}%
+                    </span>
+                  ) : downloadedAudios.has(selectedSandhiId) ? (
+                    <button 
+                      className="audio-control-btn delete-download-btn"
+                      onClick={() => deleteDownloadedAudio(selectedSandhiId, selectedTrack)}
+                      title={t.deleteAudio}
+                      style={{ color: 'var(--red)', background: 'none', border: 'none', fontSize: '1.2rem', padding: '4px' }}
+                    >
+                      🗑️
+                    </button>
+                  ) : (
+                    <button 
+                      className="audio-control-btn download-btn"
+                      onClick={() => downloadAudio(selectedSandhiId, selectedTrack)}
+                      title={t.downloadAudio}
+                      style={{ color: 'var(--gold)', background: 'none', border: 'none', fontSize: '1.2rem', padding: '4px' }}
+                    >
+                      📥
+                    </button>
+                  )}
+                </div>
+              )}
               
               {availableTracks.length > 1 && (
                 <div className="audio-track-select-container">
