@@ -338,7 +338,9 @@ export default function App() {
         for (const s of sandhis) {
           if (s.audioTracks && s.audioTracks.length > 0) {
             const track = s.audioTracks[0];
-            const cached = await cache.match(`./audio/${track.audioFile}`);
+            const url = `./audio/${track.audioFile}`;
+            const absoluteUrl = new URL(url, window.location.origin).toString();
+            const cached = await cache.match(absoluteUrl);
             if (cached) {
               downloaded.add(s.id);
               const blob = await cached.blob();
@@ -360,6 +362,7 @@ export default function App() {
 
     try {
       const url = `./audio/${track.audioFile}`;
+      const absoluteUrl = new URL(url, window.location.origin).toString();
       const response = await fetch(url);
       if (!response.ok) throw new Error("Network response was not OK");
 
@@ -369,7 +372,7 @@ export default function App() {
       if (!total) {
         // Fallback if content-length is missing
         const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-        await cache.put(url, response.clone());
+        await cache.put(absoluteUrl, response.clone());
         const blob = await response.blob();
         blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
         setDownloadedAudios(prev => {
@@ -403,7 +406,7 @@ export default function App() {
           'Accept-Ranges': 'bytes'
         }
       });
-      await cache.put(url, cacheResponse);
+      await cache.put(absoluteUrl, cacheResponse);
 
       blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
       setDownloadedAudios(prev => {
@@ -427,8 +430,9 @@ export default function App() {
   const deleteDownloadedAudio = async (sandhiId, track) => {
     try {
       const url = `./audio/${track.audioFile}`;
+      const absoluteUrl = new URL(url, window.location.origin).toString();
       const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-      const deleted = await cache.delete(url);
+      const deleted = await cache.delete(absoluteUrl);
       if (deleted) {
         if (blobUrlsRef.current[sandhiId]) {
           URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
@@ -477,6 +481,9 @@ export default function App() {
 
     audio.addEventListener('loadedmetadata', () => {
       setAudioDuration(audio.duration);
+      if (blobUrl && targetTime > 0) {
+        audio.currentTime = targetTime;
+      }
     });
 
     audio.addEventListener('ended', () => {
@@ -484,12 +491,15 @@ export default function App() {
       setActiveShlokaLabel(null);
     });
 
-    // Explicitly call load() to force browser to start fetching from fragment position
+    // Explicitly call load() to force browser to start fetching
     audio.load();
 
     if (autoPlay) {
       audio.play()
         .then(() => {
+          if (blobUrl && targetTime > 0) {
+            audio.currentTime = targetTime;
+          }
           setIsAudioPlaying(true);
         })
         .catch(err => {
@@ -590,9 +600,6 @@ export default function App() {
     }
 
     if (audioRef.current) {
-      // Audio stream already active — mute and wait until targetTime is
-      // buffered before seeking. This avoids the Android Chrome silent-reset
-      // that happens when seeking to an unbuffered position.
       const audio = audioRef.current;
       audio.muted = true;
       audio.playbackRate = audioSpeed;
@@ -600,7 +607,16 @@ export default function App() {
 
       audio.play()
         .then(() => {
-          seekWhenBuffered(audio, targetTime);
+          const blobUrl = blobUrlsRef.current[selectedSandhiId];
+          if (blobUrl) {
+            // For downloaded local blob audio, seeking is synchronous and instant
+            audio.currentTime = targetTime;
+            audio.muted = false;
+            setIsAudioPlaying(true);
+          } else {
+            // For streaming audio, wait until buffered before seeking to prevent Android resets
+            seekWhenBuffered(audio, targetTime);
+          }
         })
         .catch(err => {
           audio.muted = false;
@@ -946,7 +962,9 @@ export default function App() {
           if (!blobUrlsRef.current[activeSandhi.id]) {
             try {
               const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-              const cached = await cache.match(`./audio/${defaultTrack.audioFile}`);
+              const url = `./audio/${defaultTrack.audioFile}`;
+              const absoluteUrl = new URL(url, window.location.origin).toString();
+              const cached = await cache.match(absoluteUrl);
               if (cached) {
                 const blob = await cached.blob();
                 blobUrlsRef.current[activeSandhi.id] = URL.createObjectURL(blob);
