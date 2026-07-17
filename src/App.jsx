@@ -247,7 +247,6 @@ export default function App() {
   // Audio Player States
   const audioRef = useRef(null);
   const pendingAutoPlayRef = useRef(false); // carries user gesture intent across async audio setup
-  const blobUrlsRef = useRef({}); // { sandhiId: blobUrl } — pre-created Blob URLs for downloaded audio
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
@@ -327,8 +326,7 @@ export default function App() {
     return timestamps.sort((a, b) => a.start - b.start);
   };
 
-  // Scan Cache API to find already-downloaded audio files, pre-populate blob URLs,
-  // and update downloadedAudios state.
+  // Scan Cache API to find already-downloaded audio files and update downloadedAudios state.
   useEffect(() => {
     if (sandhis.length === 0) return;
     const checkCachedAudios = async () => {
@@ -343,8 +341,6 @@ export default function App() {
             const cached = await cache.match(absoluteUrl);
             if (cached) {
               downloaded.add(s.id);
-              const blob = await cached.blob();
-              blobUrlsRef.current[s.id] = URL.createObjectURL(blob);
             }
           }
         }
@@ -373,8 +369,6 @@ export default function App() {
         // Fallback if content-length is missing
         const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
         await cache.put(absoluteUrl, response.clone());
-        const blob = await response.blob();
-        blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
         setDownloadedAudios(prev => {
           const next = new Set(prev);
           next.add(sandhiId);
@@ -408,7 +402,6 @@ export default function App() {
       });
       await cache.put(absoluteUrl, cacheResponse);
 
-      blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
       setDownloadedAudios(prev => {
         const next = new Set(prev);
         next.add(sandhiId);
@@ -434,10 +427,6 @@ export default function App() {
       const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
       const deleted = await cache.delete(absoluteUrl);
       if (deleted) {
-        if (blobUrlsRef.current[sandhiId]) {
-          URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
-          delete blobUrlsRef.current[sandhiId];
-        }
         setDownloadedAudios(prev => {
           const next = new Set(prev);
           next.delete(sandhiId);
@@ -488,13 +477,9 @@ export default function App() {
       audioRef.current = null;
     }
 
-    // If this sandhi's audio was downloaded, use its local Blob URL — seeking is instant
-    // with no network dependency, permanently fixing the Android seek issue.
-    // Otherwise fall back to network streaming with Media Fragment URL hint.
-    const blobUrl = blobUrlsRef.current[selectedSandhiId];
-    const fragmentSuffix = (!blobUrl && targetTime > 0) ? `#t=${targetTime}` : '';
+    const fragmentSuffix = targetTime > 0 ? `#t=${targetTime}` : '';
     const audio = new Audio();
-    audio.src = blobUrl ? blobUrl : `./audio/${track.audioFile}${fragmentSuffix}`;
+    audio.src = `./audio/${track.audioFile}${fragmentSuffix}`;
     audio.preload = 'auto';
     audio.playbackRate = audioSpeed;
     audioRef.current = audio;
@@ -506,7 +491,7 @@ export default function App() {
 
     audio.addEventListener('loadedmetadata', () => {
       setAudioDuration(audio.duration);
-      if (blobUrl && targetTime > 0) {
+      if (targetTime > 0) {
         safeSeek(audio, targetTime);
       }
     });
@@ -522,7 +507,7 @@ export default function App() {
     if (autoPlay) {
       audio.play()
         .then(() => {
-          if (blobUrl && targetTime > 0) {
+          if (targetTime > 0) {
             safeSeek(audio, targetTime);
           }
           setIsAudioPlaying(true);
@@ -556,9 +541,8 @@ export default function App() {
     setAudioTime(targetTime);
     if (!selectedTrack) return;
 
-    const blobUrl = blobUrlsRef.current[selectedSandhiId];
-    if (blobUrl && audioRef.current) {
-      // Local Blob file seek is synchronous and instant, do not reload
+    if (downloadedAudios.has(selectedSandhiId) && audioRef.current) {
+      // Local cached file seek is synchronous and instant, do not reload
       safeSeek(audioRef.current, targetTime);
     } else {
       // Re-initialize audio with fragment URL from the seek position
@@ -567,7 +551,7 @@ export default function App() {
   };
 
   const handleSpeedIncrease = () => {
-    const nextSpeed = Math.min(1.5, parseFloat((audioSpeed + 0.1).toFixed(1)));
+    const nextSpeed = Math.min(2.0, parseFloat((audioSpeed + 0.1).toFixed(1)));
     setAudioSpeed(nextSpeed);
     if (audioRef.current) {
       audioRef.current.playbackRate = nextSpeed;
@@ -637,9 +621,8 @@ export default function App() {
 
       audio.play()
         .then(() => {
-          const blobUrl = blobUrlsRef.current[selectedSandhiId];
-          if (blobUrl) {
-            // For downloaded local blob audio, seeking is synchronous and instant
+          if (downloadedAudios.has(selectedSandhiId)) {
+            // For downloaded local audio served by Service Worker, seeking is synchronous and instant
             safeSeek(audio, targetTime);
             audio.muted = false;
             setIsAudioPlaying(true);
@@ -988,19 +971,6 @@ export default function App() {
           const parsed = parseLabels(text);
           setAudioTimestamps(parsed);
           setHasAudio(true);
-          // Pre-populate blob URL if audio is downloaded (makes seeking instant on Android)
-          if (!blobUrlsRef.current[activeSandhi.id]) {
-            try {
-              const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-              const url = `./audio/${defaultTrack.audioFile}`;
-              const absoluteUrl = new URL(url, window.location.origin).toString();
-              const cached = await cache.match(absoluteUrl);
-              if (cached) {
-                const blob = await cached.blob();
-                blobUrlsRef.current[activeSandhi.id] = URL.createObjectURL(blob);
-              }
-            } catch (_) {}
-          }
           // Auto-play immediately if the user selected this sandhi by clicking
           // (pendingAutoPlayRef carries the user gesture intent from the click handler)
           if (pendingAutoPlayRef.current) {

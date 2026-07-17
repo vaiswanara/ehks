@@ -46,8 +46,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Bypass service worker for audio files to support native Range requests (seeking) on Android Chrome
+  const AUDIO_DOWNLOAD_CACHE = 'hks-audio-downloads-v1';
+
+  // Intercept and serve cached audio files with proper HTTP 206 Range requests
+  // so Android Chrome can seek offline audio files natively.
   if (event.request.url.includes('/audio/')) {
+    event.respondWith(
+      caches.open(AUDIO_DOWNLOAD_CACHE).then(async (cache) => {
+        const cachedResponse = await cache.match(event.request);
+        if (cachedResponse) {
+          return serveRangeRequest(event.request, cachedResponse);
+        }
+        return fetch(event.request);
+      })
+    );
     return;
   }
 
@@ -93,3 +105,29 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// Helper to serve HTTP 206 Partial Content responses from cached blobs.
+// This is required for Chrome on Android to enable seeking in offline files.
+function serveRangeRequest(request, cachedResponse) {
+  const rangeHeader = request.headers.get('range');
+  if (!rangeHeader) return Promise.resolve(cachedResponse);
+
+  return cachedResponse.blob().then((blob) => {
+    const bytes = /^bytes=(\d+)-(\d+)?$/.exec(rangeHeader);
+    if (!bytes) return cachedResponse;
+
+    const start = parseInt(bytes[1], 10);
+    const end = bytes[2] ? parseInt(bytes[2], 10) : blob.size - 1;
+
+    const slicedBlob = blob.slice(start, end + 1);
+    const slicedResponse = new Response(slicedBlob, {
+      status: 206,
+      statusText: 'Partial Content',
+      headers: cachedResponse.headers
+    });
+
+    slicedResponse.headers.set('Content-Range', `bytes ${start}-${end}/${blob.size}`);
+    slicedResponse.headers.set('Content-Length', slicedBlob.size);
+    return slicedResponse;
+  });
+}
