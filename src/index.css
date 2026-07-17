@@ -1794,4 +1794,15 @@ body {
   color: #FF5252 !important; /* Glowing coral red in dark mode */
 }
 
+/* Padding for main content when floating audio player is active */
+.main-content.has-audio-player {
+  padding-bottom: 110px; /* Space for desktop player */
+}
+
+@media (max-width: 900px) {
+  .main-content.has-audio-player {
+    padding-bottom: 210px; /* Space for mobile bottom nav + mobile player */
+  }
+}
+
 

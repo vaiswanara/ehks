@@ -29,7 +29,21 @@
       "te": "కరుణా సంధి",
       "de": "करुणा संधि"
     },
-    "file": "2.md"
+    "file": "2.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "2/2_female.m4a",
+        "labelsFile": "2/2.txt"
+      },
+      {
+        "id": "male",
+        "name": "Male",
+        "audioFile": "2/2_male.m4a",
+        "labelsFile": "2/2.txt"
+      }
+    ]
   },
   {
     "id": 3,
@@ -38,7 +52,21 @@
       "te": "వ్యాప్తి సంధి",
       "de": "व्याप्ति संधि"
     },
-    "file": "3.md"
+    "file": "3.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "3/3_female.m4a",
+        "labelsFile": "3/3.txt"
+      },
+      {
+        "id": "male",
+        "name": "Male",
+        "audioFile": "3/3_male.m4a",
+        "labelsFile": "3/3.txt"
+      }
+    ]
   },
   {
     "id": 4,
@@ -47,7 +75,21 @@
       "te": "భోజన సంధి",
       "de": "भोजन संधि"
     },
-    "file": "4.md"
+    "file": "4.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "4/4_female.m4a",
+        "labelsFile": "4/4.txt"
+      },
+      {
+        "id": "male",
+        "name": "Male",
+        "audioFile": "4/4_male.m4a",
+        "labelsFile": "4/4.txt"
+      }
+    ]
   },
   {
     "id": 5,

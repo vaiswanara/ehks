@@ -853,7 +853,7 @@ export default function App() {
       />
       
       {/* Main View Area */}
-      <div className="main-content">
+      <div className={`main-content ${hasAudio && !showHome && !showBookmarks && !showHKS ? 'has-audio-player' : ''}`}>
         <Header
           toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           openSearch={() => setSearchOpen(true)}
