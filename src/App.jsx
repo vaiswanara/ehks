@@ -233,6 +233,7 @@ export default function App() {
 
   // Audio Player States
   const audioRef = useRef(null);
+  const pendingAutoPlayRef = useRef(false); // carries user gesture intent across async audio setup
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
@@ -753,6 +754,12 @@ export default function App() {
           const parsed = parseLabels(text);
           setAudioTimestamps(parsed);
           setHasAudio(true);
+          // Auto-play immediately if the user selected this sandhi by clicking
+          // (pendingAutoPlayRef carries the user gesture intent from the click handler)
+          if (pendingAutoPlayRef.current) {
+            pendingAutoPlayRef.current = false;
+            initializeAudio(defaultTrack, 0, true);
+          }
         })
         .catch((err) => {
           console.error('Failed to load audio labels:', err);
@@ -911,6 +918,7 @@ export default function App() {
         sandhis={sandhis}
         selectedSandhiId={selectedSandhiId}
         setSelectedSandhiId={(id) => {
+          pendingAutoPlayRef.current = true;
           setSelectedSandhiId(id);
           setShowHome(false);
           setShowHKS(false);
@@ -971,6 +979,7 @@ export default function App() {
                     key={s.id}
                     className="home-sandhi-card hks-sandhi-card"
                     onClick={() => {
+                      pendingAutoPlayRef.current = true;
                       setSelectedSandhiId(s.id);
                       setShowHKS(false);
                     }}
