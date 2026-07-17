@@ -354,20 +354,18 @@ export default function App() {
 
   const handlePlayPause = () => {
     if (!selectedTrack) return;
-    
+
     if (!audioRef.current) {
+      // No audio yet — initialize from current position with fragment URL
       initializeAudio(selectedTrack, audioTime, true);
     } else {
       if (isAudioPlaying) {
         audioRef.current.pause();
         setIsAudioPlaying(false);
       } else {
-        audioRef.current.playbackRate = audioSpeed;
-        audioRef.current.play().then(() => {
-          setIsAudioPlaying(true);
-        }).catch(err => {
-          console.error('Audio playback failed:', err);
-        });
+        // Resume: re-initialize from current paused position using fragment URL
+        // (avoids Android Chrome resetting to 0 on unpause after a long pause)
+        initializeAudio(selectedTrack, audioTime, true);
       }
     }
   };
@@ -375,9 +373,11 @@ export default function App() {
   const handleSeek = (e) => {
     const targetTime = parseFloat(e.target.value);
     setAudioTime(targetTime);
-    if (audioRef.current) {
-      audioRef.current.currentTime = targetTime;
-    }
+    if (!selectedTrack) return;
+    // Re-initialize audio with fragment URL from the seek position.
+    // Using currentTime = N directly fails on Android Chrome when that
+    // position isn't buffered yet — the browser silently resets to 0.
+    initializeAudio(selectedTrack, targetTime, isAudioPlaying);
   };
 
   const handleSpeedIncrease = () => {
