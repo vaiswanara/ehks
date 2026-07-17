@@ -471,35 +471,15 @@ export default function App() {
 
   // Helper to initialize HTML5 Audio cleanly and avoid race conditions (especially on Android)
   const initializeAudio = (track, targetTime = 0, autoPlay = true) => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = '';  // Release the previous stream
-      audioRef.current = null;
-    }
+    if (!audioRef.current) return;
+
+    const audio = audioRef.current;
+    audio.pause();
 
     const fragmentSuffix = targetTime > 0 ? `#t=${targetTime}` : '';
-    const audio = new Audio();
     audio.src = `./audio/${track.audioFile}${fragmentSuffix}`;
-    audio.preload = 'auto';
     audio.playbackRate = audioSpeed;
-    audioRef.current = audio;
     setAudioTime(targetTime);
-
-    audio.addEventListener('timeupdate', () => {
-      setAudioTime(audio.currentTime);
-    });
-
-    audio.addEventListener('loadedmetadata', () => {
-      setAudioDuration(audio.duration);
-      if (targetTime > 0) {
-        safeSeek(audio, targetTime);
-      }
-    });
-
-    audio.addEventListener('ended', () => {
-      setIsAudioPlaying(false);
-      setActiveShlokaLabel(null);
-    });
 
     // Explicitly call load() to force browser to start fetching
     audio.load();
@@ -650,7 +630,6 @@ export default function App() {
 
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current = null;
     }
 
     setSelectedTrack(track);
@@ -684,7 +663,7 @@ export default function App() {
   const stopAndResetAudio = () => {
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current = null;
+      audioRef.current.src = '';
     }
     setIsAudioPlaying(false);
     setAudioTime(0);
@@ -1562,6 +1541,19 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Hidden DOM Audio Element */}
+      <audio 
+        ref={audioRef}
+        preload="auto"
+        onTimeUpdate={(e) => setAudioTime(e.target.currentTime)}
+        onLoadedMetadata={(e) => setAudioDuration(e.target.duration)}
+        onEnded={() => {
+          setIsAudioPlaying(false);
+          setActiveShlokaLabel(null);
+        }}
+        style={{ display: 'none' }}
+      />
 
       {/* Toast popup */}
       {toastMessage && (
