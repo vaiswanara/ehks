@@ -13,12 +13,6 @@
         "name": "Female",
         "audioFile": "1/1_female.m4a",
         "labelsFile": "1/1.json"
-      },
-      {
-        "id": "male",
-        "name": "Male",
-        "audioFile": "1/1_male.m4a",
-        "labelsFile": "1/1.json"
       }
     ]
   },
@@ -35,13 +29,7 @@
         "id": "female",
         "name": "Female",
         "audioFile": "2/2_female.m4a",
-        "labelsFile": "2/2.txt"
-      },
-      {
-        "id": "male",
-        "name": "Male",
-        "audioFile": "2/2_male.m4a",
-        "labelsFile": "2/2.txt"
+        "labelsFile": "2/2.json"
       }
     ]
   },
@@ -58,13 +46,7 @@
         "id": "female",
         "name": "Female",
         "audioFile": "3/3_female.m4a",
-        "labelsFile": "3/3.txt"
-      },
-      {
-        "id": "male",
-        "name": "Male",
-        "audioFile": "3/3_male.m4a",
-        "labelsFile": "3/3.txt"
+        "labelsFile": "3/3.json"
       }
     ]
   },
@@ -81,13 +63,7 @@
         "id": "female",
         "name": "Female",
         "audioFile": "4/4_female.m4a",
-        "labelsFile": "4/4.txt"
-      },
-      {
-        "id": "male",
-        "name": "Male",
-        "audioFile": "4/4_male.m4a",
-        "labelsFile": "4/4.txt"
+        "labelsFile": "4/4.json"
       }
     ]
   },
@@ -98,7 +74,15 @@
       "te": "విభూతి సంధి",
       "de": "विभूति संधि"
     },
-    "file": "5.md"
+    "file": "5.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "5/5_female.m4a",
+        "labelsFile": "5/5.json"
+      }
+    ]
   },
   {
     "id": 6,
@@ -107,7 +91,15 @@
       "te": "पंचमहायज्ञ संधि / పంచమహాయజ్ఞ సంధి",
       "de": "पंचमहायज्ञ संधि"
     },
-    "file": "6.md"
+    "file": "6.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "6/6_female.m4a",
+        "labelsFile": "6/6.json"
+      }
+    ]
   },
   {
     "id": 7,
@@ -116,7 +108,15 @@
       "te": "పంచతన్మాత్ర సంధి / దురిత నివారణ సంధి",
       "de": "पंचतन्मात्र संधि"
     },
-    "file": "7.md"
+    "file": "7.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "7/7_female.m4a",
+        "labelsFile": "7/7.json"
+      }
+    ]
   },
   {
     "id": 8,
@@ -125,7 +125,15 @@
       "te": "మాతృకా సంధి",
       "de": "मातृका संधि"
     },
-    "file": "8.md"
+    "file": "8.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "8/8_female.m4a",
+        "labelsFile": "8/8.json"
+      }
+    ]
   },
   {
     "id": 9,
@@ -134,7 +142,15 @@
       "te": "శ్రీ వర్ణప్రక్రియ సంధి / ఉదాత్తానుదాత్త సంధి",
       "de": "श्री वर्णप्रक्रिय संधि"
     },
-    "file": "9.md"
+    "file": "9.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "9/9_female.m4a",
+        "labelsFile": "9/9.json"
+      }
+    ]
   },
   {
     "id": 10,
@@ -143,7 +159,15 @@
       "te": "సర్వప్రతీక సంధి",
       "de": "सर्वप्रतीक संधि"
     },
-    "file": "10.md"
+    "file": "10.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "10/10_female.m4a",
+        "labelsFile": "10/10.json"
+      }
+    ]
   },
   {
     "id": 11,
@@ -152,7 +176,15 @@
       "te": "శ్రీ స్థావరజంగమ సంధి / ధ్యాన ప్రక్రియ సంధి",
       "de": "श्री स्थावरजंगम संधि"
     },
-    "file": "11.md"
+    "file": "11.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "11/11_female.m4a",
+        "labelsFile": "11/11.json"
+      }
+    ]
   },
   {
     "id": 12,
@@ -161,7 +193,15 @@
       "te": "శ్రీ నాడీప్రకరణ సంధి",
       "de": "श्री नाडीप्रकरण संदि"
     },
-    "file": "12.md"
+    "file": "12.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "12/12_female.m4a",
+        "labelsFile": "12/12.json"
+      }
+    ]
   },
   {
     "id": 13,
@@ -170,7 +210,15 @@
       "te": "శ్రీ నామస్మరణ సంధి",
       "de": "श्री नामस्मरण संधि"
     },
-    "file": "13.md"
+    "file": "13.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "13/13_female.m4a",
+        "labelsFile": "13/13.json"
+      }
+    ]
   },
   {
     "id": 14,
@@ -179,7 +227,15 @@
       "te": "శ్రీ పితృగణ సంధి / జీవనప్రక్రియ సంధి",
       "de": "श्री पितृगण संधि"
     },
-    "file": "14.md"
+    "file": "14.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "14/14_female.m4a",
+        "labelsFile": "14/14.json"
+      }
+    ]
   },
   {
     "id": 15,
@@ -188,7 +244,15 @@
       "te": "శ్రీ శ్వాస సంధి",
       "de": "श्री श्वास संधि"
     },
-    "file": "15.md"
+    "file": "15.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "15/15_female.m4a",
+        "labelsFile": "15/15.json"
+      }
+    ]
   },
   {
     "id": 16,
@@ -197,7 +261,15 @@
       "te": "శ్రీ దత్తస్వాతంత్ర్య సంధి / స్వతంత్ర విభజన సంధి",
       "de": "श्री दत्तस्वातंत्र्य संधि"
     },
-    "file": "16.md"
+    "file": "16.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "16/16_female.m4a",
+        "labelsFile": "16/16.json"
+      }
+    ]
   },
   {
     "id": 17,
@@ -206,7 +278,15 @@
       "te": "శ్రీ స్వగతస్వాంతంత్ర్య సంధి",
       "de": "श्री स्वगतस्वातंत्र्य संधि"
     },
-    "file": "17.md"
+    "file": "17.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "17/17_female.m4a",
+        "labelsFile": "17/17.json"
+      }
+    ]
   },
   {
     "id": 18,
@@ -215,7 +295,15 @@
       "te": "శ్రీ క్రీడావిలాస సంధి / సర్వస్వతంత్ర సంధి",
       "de": "श्री क्रीडाविलास संधि"
     },
-    "file": "18.md"
+    "file": "18.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "18/18_female.m4a",
+        "labelsFile": "18/18.json"
+      }
+    ]
   },
   {
     "id": 19,
@@ -224,7 +312,15 @@
       "te": "శ్రీ బింబాపరోక్ష సంధి / బింబోపాసన సంధి / బింబ ప్రతిబింబ సంధి",
       "de": "श्री बिंबापरोक्ष संधि"
     },
-    "file": "19.md"
+    "file": "19.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "19/19_female.m4a",
+        "labelsFile": "19/19.json"
+      }
+    ]
   },
   {
     "id": 20,
@@ -305,7 +401,15 @@
       "te": "శ్రీ విఘ్నేశ్వర స్తోత్ర సంధి / శ్రీ గణపతి స్తోత్ర సంధి",
       "de": "श्री विघ्नेश्वर स्तोत्र संधि/श्री गणपति स्तोत्र संधि"
     },
-    "file": "28.md"
+    "file": "28.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "28/28_female.m4a",
+        "labelsFile": "28/28.json"
+      }
+    ]
   },
   {
     "id": 29,
