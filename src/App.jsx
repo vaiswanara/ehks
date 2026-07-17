@@ -1045,7 +1045,7 @@ export default function App() {
                 </h2>
               </div>
 
-              {currentSandhiData.preface.length > 0 && (
+              {currentSandhiData.preface.length > 0 && (viewMode !== 'focus' || focusShlokaIndex === 0) && (
                 <div className={`preface-no-card shloka-active-block ${activeShlokaLabel === 0 ? 'active-highlight' : ''}`} data-label="0">
                   <div className="preface-label-badge">{t.preface}</div>
                   <div className="shloka-lines clickable-audio-shloka" onClick={() => handleShlokaClick(0)}>
