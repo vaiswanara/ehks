@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.url.includes('/audio/')) {
     event.respondWith(
       caches.open(AUDIO_DOWNLOAD_CACHE).then(async (cache) => {
-        const cachedResponse = await cache.match(event.request);
+        const cachedResponse = await cache.match(event.request.url);
         if (cachedResponse) {
           return serveRangeRequest(event.request, cachedResponse);
         }
@@ -120,14 +120,19 @@ function serveRangeRequest(request, cachedResponse) {
     const end = bytes[2] ? parseInt(bytes[2], 10) : blob.size - 1;
 
     const slicedBlob = blob.slice(start, end + 1);
+    
+    // Copy the original headers to a new mutable Headers object
+    const headers = new Headers(cachedResponse.headers);
+    headers.set('Content-Range', `bytes ${start}-${end}/${blob.size}`);
+    headers.set('Content-Length', slicedBlob.size.toString());
+    headers.set('Accept-Ranges', 'bytes');
+
     const slicedResponse = new Response(slicedBlob, {
       status: 206,
       statusText: 'Partial Content',
-      headers: cachedResponse.headers
+      headers: headers
     });
 
-    slicedResponse.headers.set('Content-Range', `bytes ${start}-${end}/${blob.size}`);
-    slicedResponse.headers.set('Content-Length', slicedBlob.size);
     return slicedResponse;
   });
 }

@@ -1551,7 +1551,7 @@ export default function App() {
                   <button 
                     className="speed-step-btn" 
                     onClick={handleSpeedIncrease}
-                    disabled={audioSpeed >= 1.5}
+                    disabled={audioSpeed >= 2.0}
                     title="Increase Speed"
                   >
                     +
