@@ -319,7 +319,11 @@ export default function App() {
       audioRef.current = null;
     }
 
-    const audio = new Audio(`./audio/${track.audioFile}`);
+    // Use Media Fragment URL (#t=N) so the browser fetches from targetTime instead of 0.
+    // This is the only reliable cross-platform seek trick for Android Chrome which ignores
+    // programmatic currentTime seeks before the audio stream has buffered enough.
+    const fragmentSuffix = targetTime > 0 ? `#t=${targetTime}` : '';
+    const audio = new Audio(`./audio/${track.audioFile}${fragmentSuffix}`);
     audioRef.current = audio;
     audio.playbackRate = audioSpeed;
     setAudioTime(targetTime);
@@ -338,42 +342,13 @@ export default function App() {
     });
 
     if (autoPlay) {
-      if (targetTime > 0) {
-        // Mute to avoid hearing start of audio before seeking on mobile
-        audio.muted = true;
-        
-        // Play immediately to preserve user gesture context synchronously
-        audio.play()
-          .then(() => {
-            // Seek only after play promise resolves and media is active
-            audio.currentTime = targetTime;
-            
-            const onSeeked = () => {
-              audio.removeEventListener('seeked', onSeeked);
-              audio.muted = false;
-              setIsAudioPlaying(true);
-            };
-            audio.addEventListener('seeked', onSeeked);
-            
-            // Fallback unmute in case seeked doesn't fire
-            setTimeout(() => {
-              audio.muted = false;
-              setIsAudioPlaying(true);
-            }, 450);
-          })
-          .catch(err => {
-            audio.muted = false;
-            console.error('Audio play failed:', err);
-          });
-      } else {
-        audio.play()
-          .then(() => {
-            setIsAudioPlaying(true);
-          })
-          .catch(err => {
-            console.error('Audio play failed:', err);
-          });
-      }
+      audio.play()
+        .then(() => {
+          setIsAudioPlaying(true);
+        })
+        .catch(err => {
+          console.error('Audio play failed:', err);
+        });
     }
   };
 
@@ -428,46 +403,18 @@ export default function App() {
     if (!stamp) return;
     
     const targetTime = stamp.start;
-    
-    if (!audioRef.current) {
-      initializeAudio(selectedTrack, targetTime, true);
-    } else {
-      const audio = audioRef.current;
-      
-      // Pause if clicking the currently playing shloka
-      if (isAudioPlaying && activeShlokaLabel === label) {
-        audio.pause();
-        setIsAudioPlaying(false);
-        return;
-      }
-      
-      audio.playbackRate = audioSpeed;
-      setAudioTime(targetTime);
-      
-      const wasMuted = audio.muted;
-      audio.muted = true;
-      
-      audio.play()
-        .then(() => {
-          audio.currentTime = targetTime;
-          
-          const onSeeked = () => {
-            audio.removeEventListener('seeked', onSeeked);
-            audio.muted = wasMuted;
-            setIsAudioPlaying(true);
-          };
-          audio.addEventListener('seeked', onSeeked);
-          
-          setTimeout(() => {
-            audio.muted = wasMuted;
-            setIsAudioPlaying(true);
-          }, 400);
-        })
-        .catch(err => {
-          audio.muted = wasMuted;
-          console.error('Playback failed on shloka click:', err);
-        });
+
+    // Pause if clicking the currently playing shloka (toggle pause)
+    if (audioRef.current && isAudioPlaying && activeShlokaLabel === label) {
+      audioRef.current.pause();
+      setIsAudioPlaying(false);
+      return;
     }
+
+    // Always re-initialize with a Media Fragment URL (#t=N).
+    // This tells the browser to fetch the audio starting from that timestamp
+    // instead of position 0 — the only reliable cross-platform seek on Android Chrome.
+    initializeAudio(selectedTrack, targetTime, true);
   };
 
   const handleTrackChange = (trackId) => {
