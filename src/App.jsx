@@ -365,10 +365,10 @@ export default function App() {
             });
         };
 
-        if (audio.readyState >= 1) {
+        if (audio.readyState >= 3) {
           playAndSeek();
         } else {
-          audio.addEventListener('loadedmetadata', playAndSeek, { once: true });
+          audio.addEventListener('canplay', playAndSeek, { once: true });
         }
       } else {
         audio.play()
