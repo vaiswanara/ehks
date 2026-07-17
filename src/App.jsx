@@ -1426,34 +1426,41 @@ export default function App() {
       )}
 
       {/* Mobile Bottom Navigation Bar */}
-      <div className="mobile-nav-bar">
+      <div className="mobile-bottom-nav">
         <button 
           className={`mobile-nav-btn ${showHome ? 'active' : ''}`}
           onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
         >
           <span>🏠</span>
-          <label>{t.menu}</label>
+          <label>Home</label>
         </button>
         <button 
           className={`mobile-nav-btn ${showHKS && !showHome && !showBookmarks ? 'active' : ''}`}
           onClick={() => { setShowHKS(true); setShowHome(false); setShowBookmarks(false); }}
         >
-          <span>📖</span>
-          <label>{t.sandhisList}</label>
+          <span>🪷</span>
+          <label>{shortTitle}</label>
+        </button>
+        <button 
+          className="mobile-nav-btn" 
+          onClick={() => setSearchOpen(true)}
+        >
+          <span>🔍</span>
+          <label>{t.search}</label>
         </button>
         <button 
           className={`mobile-nav-btn ${showBookmarks ? 'active' : ''}`} 
           onClick={() => handleToggleBookmarks(!showBookmarks)}
         >
           <span>❤️</span>
-          <label>{t.bookmarks}</label>
+          <label>Bookmarks</label>
         </button>
         <button 
           className="mobile-nav-btn" 
           onClick={() => setSettingsOpen(true)}
         >
           <span>⚙️</span>
-          <label>{t.settings}</label>
+          <label>Settings</label>
         </button>
       </div>
 
