@@ -405,23 +405,52 @@ export default function App() {
 
   const handleShlokaClick = (label) => {
     if (!hasAudio || audioTimestamps.length === 0 || !selectedTrack) return;
-    
+
     const stamp = audioTimestamps.find(t => t.label === label);
     if (!stamp) return;
-    
+
     const targetTime = stamp.start;
 
-    // Pause if clicking the currently playing shloka (toggle pause)
+    // Toggle pause if clicking the currently active shloka
     if (audioRef.current && isAudioPlaying && activeShlokaLabel === label) {
       audioRef.current.pause();
       setIsAudioPlaying(false);
       return;
     }
 
-    // Always re-initialize with a Media Fragment URL (#t=N).
-    // This tells the browser to fetch the audio starting from that timestamp
-    // instead of position 0 — the only reliable cross-platform seek on Android Chrome.
-    initializeAudio(selectedTrack, targetTime, true);
+    if (audioRef.current) {
+      // Audio stream already active — seek within it using currentTime.
+      // This is reliable on Android because the browser already has a live
+      // connection to the audio file and can fulfill the seek via its existing
+      // Range-request channel, instead of opening a brand-new one.
+      const audio = audioRef.current;
+      audio.muted = true;
+      audio.playbackRate = audioSpeed;
+      setAudioTime(targetTime);
+
+      audio.play()
+        .then(() => {
+          audio.currentTime = targetTime;
+          const onSeeked = () => {
+            audio.removeEventListener('seeked', onSeeked);
+            audio.muted = false;
+            setIsAudioPlaying(true);
+          };
+          audio.addEventListener('seeked', onSeeked);
+          // Fallback unmute
+          setTimeout(() => {
+            audio.muted = false;
+            setIsAudioPlaying(true);
+          }, 500);
+        })
+        .catch(err => {
+          audio.muted = false;
+          console.error('Playback failed on shloka click:', err);
+        });
+    } else {
+      // No audio yet — initialize with fragment URL (still within user gesture chain)
+      initializeAudio(selectedTrack, targetTime, true);
+    }
   };
 
   const handleTrackChange = (trackId) => {
