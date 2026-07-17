@@ -46,6 +46,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Bypass service worker for audio files to support native Range requests (seeking) on Android Chrome
+  if (event.request.url.includes('/audio/')) {
+    return;
+  }
+
   const isNavigation = event.request.mode === 'navigate';
 
   if (isNavigation) {

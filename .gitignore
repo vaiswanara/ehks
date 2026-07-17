@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Audio Conversion directories
+Audio Conversion/input/
+Audio Conversion/output/

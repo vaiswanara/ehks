@@ -533,7 +533,16 @@ export default function App() {
     };
     window.addEventListener('appinstalled', handleInstalled);
 
+    let updateInterval;
+    let focusListener;
+
     if ('serviceWorker' in navigator) {
+      const checkUpdate = (reg) => {
+        if (reg) {
+          reg.update().catch(err => console.log('SW update check failed:', err));
+        }
+      };
+
       navigator.serviceWorker.getRegistration().then(reg => {
         if (!reg) return;
         
@@ -551,6 +560,13 @@ export default function App() {
             };
           }
         };
+
+        // Check for updates every 10 minutes automatically
+        updateInterval = setInterval(() => checkUpdate(reg), 10 * 60 * 1000);
+
+        // Check for updates when user returns/focuses the app
+        focusListener = () => checkUpdate(reg);
+        window.addEventListener('focus', focusListener);
       });
 
       let refreshing = false;
@@ -565,6 +581,8 @@ export default function App() {
     return () => {
       window.removeEventListener('beforeinstallprompt', handlePrompt);
       window.removeEventListener('appinstalled', handleInstalled);
+      if (updateInterval) clearInterval(updateInterval);
+      if (focusListener) window.removeEventListener('focus', focusListener);
     };
   }, []);
 
