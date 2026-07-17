@@ -342,35 +342,29 @@ export default function App() {
         // Mute to avoid hearing start of audio before seeking on mobile
         audio.muted = true;
         
-        const playAndSeek = () => {
-          audio.play()
-            .then(() => {
-              audio.currentTime = targetTime;
-              
-              const onSeeked = () => {
-                audio.removeEventListener('seeked', onSeeked);
-                audio.muted = false;
-                setIsAudioPlaying(true);
-              };
-              audio.addEventListener('seeked', onSeeked);
-              
-              // Fallback unmute in case seeked doesn't fire
-              setTimeout(() => {
-                audio.muted = false;
-                setIsAudioPlaying(true);
-              }, 400);
-            })
-            .catch(err => {
+        // Play immediately to preserve user gesture context synchronously
+        audio.play()
+          .then(() => {
+            // Seek only after play promise resolves and media is active
+            audio.currentTime = targetTime;
+            
+            const onSeeked = () => {
+              audio.removeEventListener('seeked', onSeeked);
               audio.muted = false;
-              console.error('Audio play failed:', err);
-            });
-        };
-
-        if (audio.readyState >= 3) {
-          playAndSeek();
-        } else {
-          audio.addEventListener('canplay', playAndSeek, { once: true });
-        }
+              setIsAudioPlaying(true);
+            };
+            audio.addEventListener('seeked', onSeeked);
+            
+            // Fallback unmute in case seeked doesn't fire
+            setTimeout(() => {
+              audio.muted = false;
+              setIsAudioPlaying(true);
+            }, 450);
+          })
+          .catch(err => {
+            audio.muted = false;
+            console.error('Audio play failed:', err);
+          });
       } else {
         audio.play()
           .then(() => {
