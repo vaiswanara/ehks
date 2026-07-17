@@ -12,9 +12,9 @@ const t = {
     tip2: 'ಸಂಧಿಯ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ (ಉದಾ: ಕರುಣಾ)',
     tip3: 'ನೇರವಾಗಿ ಪದ್ಯಕ್ಕೆ ಹೋಗಲು \'ಸಂಧಿ.ಪದ್ಯ\' ನಮೂದಿಸಿ (ಉದಾ: 1.5)',
     directMatch: 'ನೇರ ಲಿಂಕ್:',
-    goToShloka: 'ಸಂಧಿ {s}, ಪದ್ಯ {sh} ಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ &rarr;',
+    goToShloka: 'ಸಂಧಿ {s}, ಪದ್ಯ {sh} ಕ್ಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ &rarr;',
     sandhiMatch: 'ಸಂಧಿ ಹೊಂದಾಣಿಕೆ:',
-    goToSandhi: 'ನೇರವಾಗಿ {title} ಕ್ಕೆ ಹೋಗಿ &rarr;',
+    goToSandhi: 'ನೇರವಾಗಿ {title} ಕ್ಕ್ಕೆ ಹೋಗಿ &rarr;',
     noResults: 'ಯಾವುದೇ ಫಲಿತಾಂಶಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
     shlokaLabel: 'ಪದ್ಯ'
   },
@@ -33,6 +33,22 @@ const t = {
     goToSandhi: 'నేరుగా {title} కి వెళ్ళండి &rarr;',
     noResults: 'ఫలితాలు ఏవీ కనుగొనబడలేదు',
     shlokaLabel: 'పద్యం'
+  },
+  de: {
+    title: 'श्लोकों को खोजें',
+    scopeLabel: 'खोज का दायरा:',
+    allSandhis: 'सभी संधियाँ',
+    placeholder: 'खोजने के लिए यहाँ टाइप करें...',
+    tipsTitle: 'खोजने के सुझाव:',
+    tip1: 'कोई भी शब्द टाइप करें (जैसे: मंगळव)',
+    tip2: 'संधि का नाम टाइप करें (जैसे: करुणा)',
+    tip3: 'सीधे श्लोक पर जाने के लिए \'संधि.श्लोक\' दर्ज करें (जैसे: 1.5)',
+    directMatch: 'सीधा लिंक:',
+    goToShloka: 'संधि {s}, श्लोक {sh} पर सीधे जाएं &rarr;',
+    sandhiMatch: 'संधि मिलान:',
+    goToSandhi: 'सीधे {title} पर जाएं &rarr;',
+    noResults: 'कोई परिणाम नहीं मिला',
+    shlokaLabel: 'श्लोक'
   },
   en: {
     title: 'Search Padhyas',
@@ -67,7 +83,7 @@ export default function SearchModal({
   const [shortcutMatch, setShortcutMatch] = useState(null); // { sandhiId, shlokaId }
   
   const inputRef = useRef(null);
-  const langText = t['en'];
+  const langText = t[language] || t['en'];
 
   useEffect(() => {
     if (isOpen) {
