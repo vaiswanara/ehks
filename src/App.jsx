@@ -174,6 +174,7 @@ export default function App() {
   );
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [appVersion, setAppVersion] = useState('v3.1');
   
   const triggerAndroidInstall = () => {
     if (deferredPrompt) {
@@ -724,6 +725,30 @@ export default function App() {
       });
   }, []);
 
+  // Load version number from sw.js on mount
+  useEffect(() => {
+    fetch('./sw.js')
+      .then(res => {
+        if (!res.ok) throw new Error('Not found');
+        return res.text();
+      })
+      .then(text => {
+        const match = text.match(/const CACHE_NAME = '([^']+)'/);
+        if (match) {
+          const cacheName = match[1];
+          const versionPart = cacheName.replace('hks-cache-', '');
+          if (versionPart.startsWith('v')) {
+            setAppVersion(versionPart);
+          } else {
+            setAppVersion(`v3.1.${versionPart}`);
+          }
+        }
+      })
+      .catch(err => {
+        console.log('Failed to fetch sw.js for version info:', err);
+      });
+  }, []);
+
   // Re-index all shlokas when language changes
   useEffect(() => {
     if (sandhis.length > 0) {
@@ -983,6 +1008,7 @@ export default function App() {
             <HomeScreen
               language={language}
               setLanguage={setLanguage}
+              version={appVersion}
               onStartClick={() => {
                 setShowHKS(true);
                 setShowHome(false);

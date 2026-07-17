@@ -3,7 +3,8 @@ import React from 'react';
 export default function HomeScreen({
   language,
   setLanguage,
-  onStartClick
+  onStartClick,
+  version
 }) {
   return (
     <div className="home-screen-container" style={{ paddingTop: '0.5rem' }}>
@@ -53,11 +54,26 @@ export default function HomeScreen({
         </div>
       </div>
 
-      {/* Start Button */}
-      <div className="home-start-section" style={{ marginTop: '0.8rem' }}>
+      {/* Start Button & Version Display */}
+      <div className="home-start-section" style={{ marginTop: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
         <button className="home-start-btn" onClick={onStartClick} style={{ padding: '0.7rem 3.5rem' }}>
           Start
         </button>
+        {version && (
+          <span 
+            className="app-version-display" 
+            style={{ 
+              fontSize: '0.65rem', 
+              color: 'var(--text-secondary)', 
+              opacity: 0.55, 
+              fontWeight: 500,
+              marginTop: '0.1rem',
+              letterSpacing: '0.03rem'
+            }}
+          >
+            Version {version}
+          </span>
+        )}
       </div>
     </div>
   );
