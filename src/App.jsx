@@ -403,6 +403,38 @@ export default function App() {
     }
   };
 
+  // Waits until targetTime is within audio.buffered ranges, then seeks.
+  // Retries every 250ms for up to 5s. On Android, currentTime seek is
+  // silently ignored when the position isn't buffered yet, so we poll first.
+  const seekWhenBuffered = (audio, targetTime) => {
+    const MAX_RETRIES = 20; // 20 × 250ms = 5s max wait
+    let retries = 0;
+
+    const attempt = () => {
+      // Check if targetTime is inside any buffered range
+      let isBuffered = false;
+      try {
+        for (let i = 0; i < audio.buffered.length; i++) {
+          if (audio.buffered.start(i) <= targetTime && targetTime <= audio.buffered.end(i) + 0.5) {
+            isBuffered = true;
+            break;
+          }
+        }
+      } catch (_) { isBuffered = true; } // If buffered API unavailable, try anyway
+
+      if (isBuffered || retries >= MAX_RETRIES) {
+        audio.currentTime = targetTime;
+        audio.muted = false;
+        setIsAudioPlaying(true);
+      } else {
+        retries++;
+        setTimeout(attempt, 250);
+      }
+    };
+
+    attempt();
+  };
+
   const handleShlokaClick = (label) => {
     if (!hasAudio || audioTimestamps.length === 0 || !selectedTrack) return;
 
@@ -419,10 +451,9 @@ export default function App() {
     }
 
     if (audioRef.current) {
-      // Audio stream already active — seek within it using currentTime.
-      // This is reliable on Android because the browser already has a live
-      // connection to the audio file and can fulfill the seek via its existing
-      // Range-request channel, instead of opening a brand-new one.
+      // Audio stream already active — mute and wait until targetTime is
+      // buffered before seeking. This avoids the Android Chrome silent-reset
+      // that happens when seeking to an unbuffered position.
       const audio = audioRef.current;
       audio.muted = true;
       audio.playbackRate = audioSpeed;
@@ -430,18 +461,7 @@ export default function App() {
 
       audio.play()
         .then(() => {
-          audio.currentTime = targetTime;
-          const onSeeked = () => {
-            audio.removeEventListener('seeked', onSeeked);
-            audio.muted = false;
-            setIsAudioPlaying(true);
-          };
-          audio.addEventListener('seeked', onSeeked);
-          // Fallback unmute
-          setTimeout(() => {
-            audio.muted = false;
-            setIsAudioPlaying(true);
-          }, 500);
+          seekWhenBuffered(audio, targetTime);
         })
         .catch(err => {
           audio.muted = false;
