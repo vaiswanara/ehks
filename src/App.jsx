@@ -455,6 +455,20 @@ export default function App() {
     }
   };
 
+  // Safely seeks the audio element only when it is ready (readyState >= 2),
+  // which is mandatory for Chrome on Android to prevent silent seek resets to 0.
+  const safeSeek = (audio, targetTime) => {
+    if (audio.readyState >= 2) {
+      audio.currentTime = targetTime;
+    } else {
+      const onCanPlay = () => {
+        audio.currentTime = targetTime;
+        audio.removeEventListener('canplay', onCanPlay);
+      };
+      audio.addEventListener('canplay', onCanPlay);
+    }
+  };
+
   // Helper to initialize HTML5 Audio cleanly and avoid race conditions (especially on Android)
   const initializeAudio = (track, targetTime = 0, autoPlay = true) => {
     if (audioRef.current) {
@@ -482,7 +496,7 @@ export default function App() {
     audio.addEventListener('loadedmetadata', () => {
       setAudioDuration(audio.duration);
       if (blobUrl && targetTime > 0) {
-        audio.currentTime = targetTime;
+        safeSeek(audio, targetTime);
       }
     });
 
@@ -498,7 +512,7 @@ export default function App() {
       audio.play()
         .then(() => {
           if (blobUrl && targetTime > 0) {
-            audio.currentTime = targetTime;
+            safeSeek(audio, targetTime);
           }
           setIsAudioPlaying(true);
         })
@@ -1480,6 +1494,11 @@ export default function App() {
                 onChange={handleSeek}
               />
               <span className="audio-time-text">{formatTime(audioDuration)}</span>
+              {downloadedAudios.has(selectedSandhiId) && (
+                <span className="audio-offline-badge" title="Playing from device" style={{ marginLeft: '6px', fontSize: '1.1rem', cursor: 'default' }}>
+                  💾
+                </span>
+              )}
             </div>
             
             {/* Buttons control row */}
