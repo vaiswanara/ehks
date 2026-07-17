@@ -438,6 +438,14 @@ export default function App() {
       initializeAudio(selectedTrack, targetTime, true);
     } else {
       const audio = audioRef.current;
+      
+      // Pause if clicking the currently playing shloka
+      if (isAudioPlaying && activeShlokaLabel === label) {
+        audio.pause();
+        setIsAudioPlaying(false);
+        return;
+      }
+      
       audio.playbackRate = audioSpeed;
       setAudioTime(targetTime);
       
@@ -537,6 +545,28 @@ export default function App() {
     }
     setActiveShlokaLabel(active);
   }, [audioTime, audioTimestamps]);
+
+  // Auto-pause in Focus Mode when the current shloka finishes playing
+  useEffect(() => {
+    if (viewMode === 'focus' && audioRef.current && isAudioPlaying && audioTimestamps.length > 0) {
+      const currentShloka = currentSandhiData.shlokas[focusShlokaIndex];
+      if (currentShloka) {
+        const stamp = audioTimestamps.find(t => t.label === currentShloka.id);
+        if (stamp && audioTime >= stamp.end) {
+          audioRef.current.pause();
+          setIsAudioPlaying(false);
+        }
+      }
+    }
+  }, [audioTime, viewMode, focusShlokaIndex, audioTimestamps, isAudioPlaying, currentSandhiData]);
+
+  // Reset/pause audio on navigating verses or leaving Focus Mode
+  useEffect(() => {
+    if (viewMode === 'focus' && audioRef.current && isAudioPlaying) {
+      audioRef.current.pause();
+      setIsAudioPlaying(false);
+    }
+  }, [focusShlokaIndex, viewMode]);
 
   // Smooth scroll active shloka into view when highlight transitions
   useEffect(() => {
@@ -927,7 +957,7 @@ export default function App() {
       />
       
       {/* Main View Area */}
-      <div className={`main-content ${hasAudio && !showHome && !showBookmarks && !showHKS ? 'has-audio-player' : ''}`}>
+      <div className={`main-content ${hasAudio && !showHome && !showBookmarks && !showHKS && viewMode !== 'focus' ? 'has-audio-player' : ''}`}>
         <Header
           toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           openSearch={() => setSearchOpen(true)}
@@ -1084,6 +1114,9 @@ export default function App() {
                         onShare={handleShareShloka}
                         language={language}
                         t={t}
+                        onPlay={hasAudio ? handleShlokaClick : undefined}
+                        isActive={activeShlokaLabel === currentSandhiData.shlokas[focusShlokaIndex].id}
+                        isAudioPlaying={isAudioPlaying}
                       />
                     </div>
                     
@@ -1233,7 +1266,7 @@ export default function App() {
       </div>
 
       {/* Floating Audio Player Bar */}
-      {hasAudio && !showHome && !showBookmarks && !showHKS && (
+      {hasAudio && !showHome && !showBookmarks && !showHKS && viewMode !== 'focus' && (
         <div className="floating-audio-player">
           <div className="audio-player-controls">
             {/* Time progress bar row */}

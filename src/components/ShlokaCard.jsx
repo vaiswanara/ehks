@@ -7,15 +7,34 @@ export default function ShlokaCard({
   onCopy,
   onShare,
   language,
-  t
+  t,
+  onPlay,
+  isActive,
+  isAudioPlaying
 }) {
+  const isCurrentlyPlaying = isActive && isAudioPlaying;
+
   return (
-    <div className={`shloka-card lang-${language}`}>
+    <div className={`shloka-card lang-${language} ${isActive ? 'active-highlight' : ''}`}>
       <div className="shloka-card-header">
         <span className="shloka-number-badge">
           {t?.shloka || 'Padhya'} {shloka.id}
         </span>
         <div className="shloka-actions">
+          {/* Play/Pause Button */}
+          {onPlay && (
+            <button 
+              className={`shloka-action-btn ${isCurrentlyPlaying ? 'playing' : ''}`} 
+              onClick={() => onPlay(shloka.id)}
+              title={isCurrentlyPlaying ? "Pause Playback" : "Play Verse"}
+              style={{
+                color: isCurrentlyPlaying ? 'var(--gold)' : 'inherit',
+                transform: isCurrentlyPlaying ? 'scale(1.15)' : 'none'
+              }}
+            >
+              {isCurrentlyPlaying ? '⏸️' : '▶️'}
+            </button>
+          )}
           {/* Copy Button */}
           <button 
             className="shloka-action-btn" 
@@ -43,7 +62,10 @@ export default function ShlokaCard({
         </div>
       </div>
       
-      <div className="shloka-lines">
+      <div 
+        className={`shloka-lines ${onPlay ? 'clickable-audio-shloka' : ''}`}
+        onClick={onPlay ? () => onPlay(shloka.id) : undefined}
+      >
         {shloka.lines.map((line, idx) => (
           <div key={idx} className="shloka-line">
             {line}
