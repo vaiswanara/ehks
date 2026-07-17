@@ -242,11 +242,12 @@ export default function App() {
   const [selectedTrack, setSelectedTrack] = useState(null);
   const [availableTracks, setAvailableTracks] = useState([]);
 
-  // Parse TSV label timestamps from Audacity
-  // Parse labels from TSV (Audacity) or JSON format
-  const parseLabels = (text, isJson) => {
+  // Parse labels from TSV (Audacity) or JSON format with auto-detection
+  const parseLabels = (text) => {
     const timestamps = [];
-    if (isJson) {
+    const trimmedText = text.trim();
+    
+    if (trimmedText.startsWith('{') || trimmedText.startsWith('[')) {
       try {
         const data = JSON.parse(text);
         if (data && Array.isArray(data.slokam_timestamps)) {
@@ -268,12 +269,15 @@ export default function App() {
               timestamps.push({ start, end, label });
             }
           }
+          return timestamps.sort((a, b) => a.start - b.start);
         }
       } catch (e) {
-        console.error("Failed to parse JSON timestamps:", e);
+        console.error("Failed to parse JSON timestamps, falling back to TSV:", e);
       }
-    } else {
-      // TSV format
+    }
+
+    // TSV format fallback
+    try {
       const lines = text.split('\n');
       const tempPoints = [];
       for (let line of lines) {
@@ -289,10 +293,8 @@ export default function App() {
         }
       }
       
-      // Sort points by start time
       tempPoints.sort((a, b) => a.start - b.start);
       
-      // Convert points to ranges (end of item i is start of item i+1)
       for (let i = 0; i < tempPoints.length; i++) {
         const start = tempPoints[i].start;
         const label = tempPoints[i].label;
@@ -303,11 +305,13 @@ export default function App() {
           label
         });
       }
+    } catch (e) {
+      console.error("Failed to parse TSV timestamps:", e);
     }
     return timestamps.sort((a, b) => a.start - b.start);
   };
 
-  // Helper to initialize HTML5 Audio cleanly and avoid race conditions
+  // Helper to initialize HTML5 Audio cleanly and avoid race conditions (especially on Android)
   const initializeAudio = (track, targetTime = 0, autoPlay = true) => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -325,9 +329,6 @@ export default function App() {
 
     audio.addEventListener('loadedmetadata', () => {
       setAudioDuration(audio.duration);
-      if (targetTime > 0) {
-        audio.currentTime = targetTime;
-      }
     });
 
     audio.addEventListener('ended', () => {
@@ -337,17 +338,38 @@ export default function App() {
 
     if (autoPlay) {
       if (targetTime > 0) {
-        // Wait for loadedmetadata before calling play to ensure seek is registered
-        audio.addEventListener('loadedmetadata', function onLoaded() {
-          audio.removeEventListener('loadedmetadata', onLoaded);
+        // Mute to avoid hearing start of audio before seeking on mobile
+        audio.muted = true;
+        
+        const playAndSeek = () => {
           audio.play()
             .then(() => {
-              setIsAudioPlaying(true);
+              audio.currentTime = targetTime;
+              
+              const onSeeked = () => {
+                audio.removeEventListener('seeked', onSeeked);
+                audio.muted = false;
+                setIsAudioPlaying(true);
+              };
+              audio.addEventListener('seeked', onSeeked);
+              
+              // Fallback unmute in case seeked doesn't fire
+              setTimeout(() => {
+                audio.muted = false;
+                setIsAudioPlaying(true);
+              }, 400);
             })
             .catch(err => {
-              console.error('Audio play failed inside loadedmetadata:', err);
+              audio.muted = false;
+              console.error('Audio play failed:', err);
             });
-        });
+        };
+
+        if (audio.readyState >= 1) {
+          playAndSeek();
+        } else {
+          audio.addEventListener('loadedmetadata', playAndSeek, { once: true });
+        }
       } else {
         audio.play()
           .then(() => {
@@ -415,15 +437,31 @@ export default function App() {
     if (!audioRef.current) {
       initializeAudio(selectedTrack, targetTime, true);
     } else {
-      audioRef.current.currentTime = targetTime;
-      audioRef.current.playbackRate = audioSpeed;
+      const audio = audioRef.current;
+      audio.playbackRate = audioSpeed;
       setAudioTime(targetTime);
       
-      audioRef.current.play()
+      const wasMuted = audio.muted;
+      audio.muted = true;
+      
+      audio.play()
         .then(() => {
-          setIsAudioPlaying(true);
+          audio.currentTime = targetTime;
+          
+          const onSeeked = () => {
+            audio.removeEventListener('seeked', onSeeked);
+            audio.muted = wasMuted;
+            setIsAudioPlaying(true);
+          };
+          audio.addEventListener('seeked', onSeeked);
+          
+          setTimeout(() => {
+            audio.muted = wasMuted;
+            setIsAudioPlaying(true);
+          }, 400);
         })
         .catch(err => {
+          audio.muted = wasMuted;
           console.error('Playback failed on shloka click:', err);
         });
     }
@@ -443,14 +481,13 @@ export default function App() {
 
     setSelectedTrack(track);
 
-    const isJson = track.labelsFile.toLowerCase().endsWith('.json');
     fetch(`./audio/${track.labelsFile}`)
       .then(res => {
         if (!res.ok) throw new Error('No labels');
         return res.text();
       })
       .then(text => {
-        const parsed = parseLabels(text, isJson);
+        const parsed = parseLabels(text);
         setAudioTimestamps(parsed);
         setHasAudio(true);
 
@@ -705,14 +742,13 @@ export default function App() {
       setAvailableTracks(activeSandhi.audioTracks);
       setSelectedTrack(defaultTrack);
 
-      const isJson = defaultTrack.labelsFile.toLowerCase().endsWith('.json');
       fetch(`./audio/${defaultTrack.labelsFile}`)
         .then(res => {
           if (!res.ok) throw new Error('No audio');
           return res.text();
         })
         .then(text => {
-          const parsed = parseLabels(text, isJson);
+          const parsed = parseLabels(text);
           setAudioTimestamps(parsed);
           setHasAudio(true);
         })
