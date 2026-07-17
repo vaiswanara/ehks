@@ -150,6 +150,14 @@ const uiTranslations = {
   }
 };
 
+const SCALE_LEVELS = {
+  1: 1.0,
+  2: 1.15,
+  3: 1.3,
+  4: 1.45,
+  5: 1.6
+};
+
 export default function App() {
   const prefix = import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e';
   const shortTitle = import.meta.env.VITE_APP_SHORT_TITLE || 'HKS';
@@ -207,16 +215,8 @@ export default function App() {
     return saved ? parseInt(saved, 10) : 1;
   });
 
-  const scaleLevels = {
-    1: 1.0,
-    2: 1.15,
-    3: 1.3,
-    4: 1.45,
-    5: 1.6
-  };
-
   useEffect(() => {
-    document.documentElement.style.setProperty('--shloka-font-scale', scaleLevels[fontSizeLevel]);
+    document.documentElement.style.setProperty('--shloka-font-scale', SCALE_LEVELS[fontSizeLevel]);
     localStorage.setItem('has_font_size_level', fontSizeLevel);
   }, [fontSizeLevel]);
 
@@ -249,6 +249,8 @@ export default function App() {
   const pendingAutoPlayRef = useRef(false); // carries user gesture intent across async audio setup
   const pendingSeekRef = useRef(null);
   const audioSourceRef = useRef('');
+  const initializeAudioRef = useRef(null);
+  const isAudioPlayingRef = useRef(false);
   const blobUrlsRef = useRef({}); // { sandhiId: blobUrl } — pre-created Blob URLs for downloaded audio
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
@@ -259,6 +261,7 @@ export default function App() {
   const [activeShlokaLabel, setActiveShlokaLabel] = useState(null);
   const [selectedTrack, setSelectedTrack] = useState(null);
   const [availableTracks, setAvailableTracks] = useState([]);
+  isAudioPlayingRef.current = isAudioPlaying;
 
   // Parse labels from TSV (Audacity) or JSON format with auto-detection
   const parseLabels = (text) => {
@@ -526,6 +529,7 @@ export default function App() {
         });
     }
   };
+  initializeAudioRef.current = initializeAudio;
 
   // A completed download previously updated only the cache and the Blob URL map.
   // The mounted player kept its old network src, so Android still had to seek the
@@ -594,38 +598,6 @@ export default function App() {
     if (audioRef.current) {
       audioRef.current.playbackRate = nextSpeed;
     }
-  };
-
-  // Waits until targetTime is within audio.buffered ranges, then seeks.
-  // Retries every 250ms for up to 5s. On Android, currentTime seek is
-  // silently ignored when the position isn't buffered yet, so we poll first.
-  const _seekWhenBuffered = (audio, targetTime) => {
-    const MAX_RETRIES = 20; // 20 × 250ms = 5s max wait
-    let retries = 0;
-
-    const attempt = () => {
-      // Check if targetTime is inside any buffered range
-      let isBuffered = false;
-      try {
-        for (let i = 0; i < audio.buffered.length; i++) {
-          if (audio.buffered.start(i) <= targetTime && targetTime <= audio.buffered.end(i) + 0.5) {
-            isBuffered = true;
-            break;
-          }
-        }
-      } catch (_) { isBuffered = true; } // If buffered API unavailable, try anyway
-
-      if (isBuffered || retries >= MAX_RETRIES) {
-        audio.currentTime = targetTime;
-        audio.muted = false;
-        setIsAudioPlaying(true);
-      } else {
-        retries++;
-        setTimeout(attempt, 250);
-      }
-    };
-
-    attempt();
   };
 
   const handleShlokaClick = (label) => {
@@ -750,7 +722,7 @@ export default function App() {
 
   // Reset/pause audio on navigating verses or leaving Focus Mode
   useEffect(() => {
-    if (viewMode === 'focus' && audioRef.current && isAudioPlaying) {
+    if (viewMode === 'focus' && audioRef.current && isAudioPlayingRef.current) {
       audioRef.current.pause();
       setIsAudioPlaying(false);
     }
@@ -778,9 +750,10 @@ export default function App() {
 
   // Cleanup on unmount
   useEffect(() => {
+    const audio = audioRef.current;
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
+      if (audio) {
+        audio.pause();
       }
     };
   }, []);
@@ -1004,13 +977,13 @@ export default function App() {
                 const blob = await cached.blob();
                 blobUrlsRef.current[activeSandhi.id] = URL.createObjectURL(blob);
               }
-            } catch (_) {}
+            } catch {}
           }
           // Auto-play immediately if the user selected this sandhi by clicking
           // (pendingAutoPlayRef carries the user gesture intent from the click handler)
           if (pendingAutoPlayRef.current) {
             pendingAutoPlayRef.current = false;
-            initializeAudio(defaultTrack, 0, true);
+            initializeAudioRef.current?.(defaultTrack, 0, true);
           }
         })
         .catch((err) => {
@@ -1161,8 +1134,6 @@ export default function App() {
 
   // Get active sandhi titles
   const activeSandhi = sandhis.find(s => s.id === selectedSandhiId);
-  const sandhiTitleSecondary = activeSandhi ? `${activeSandhi.id}. ${language === 'en' ? activeSandhi.titles.kn : activeSandhi.titles.en}` : '';
-
   return (
     <div className="app-container">
       {/* Sidebar Navigation */}

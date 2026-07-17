@@ -20,7 +20,7 @@ async function resize() {
   try {
     // Try v0.x crop API
     cropped = image.clone().crop(x, y, size, size);
-  } catch (e) {
+  } catch {
     // Fallback to v1.x crop API
     cropped = image.clone().crop({ x, y, w: size, h: size });
   }
@@ -30,7 +30,7 @@ async function resize() {
     try {
       // Try v0.x API
       resized = img.clone().resize(targetSize, targetSize);
-    } catch (e) {
+    } catch {
       // Fallback to v1.x API
       resized = img.clone().resize({ w: targetSize, h: targetSize });
     }
@@ -38,7 +38,7 @@ async function resize() {
     try {
       // Try v0.x writeAsync API
       await resized.writeAsync(path);
-    } catch (e) {
+    } catch {
       // Fallback to v1.x write API
       await resized.write(path);
     }
