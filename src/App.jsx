@@ -243,50 +243,128 @@ export default function App() {
   const [availableTracks, setAvailableTracks] = useState([]);
 
   // Parse TSV label timestamps from Audacity
-  const parseLabels = (tsvText) => {
-    const lines = tsvText.split('\n');
+  // Parse labels from TSV (Audacity) or JSON format
+  const parseLabels = (text, isJson) => {
     const timestamps = [];
-    for (let line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      const parts = trimmed.split(/\s+/);
-      if (parts.length >= 3) {
-        const start = parseFloat(parts[0]);
-        const label = parseInt(parts[2], 10);
-        if (!isNaN(start) && !isNaN(label)) {
-          timestamps.push({ start, label });
+    if (isJson) {
+      try {
+        const data = JSON.parse(text);
+        if (data && Array.isArray(data.slokam_timestamps)) {
+          // Add preface (label 0) if first shloka starts after 0.5s
+          const firstStart = data.slokam_timestamps[0] ? parseFloat(data.slokam_timestamps[0].start_time_seconds) : 0;
+          if (firstStart > 0.5) {
+            timestamps.push({
+              start: 0.0,
+              end: firstStart - 0.01,
+              label: 0
+            });
+          }
+          
+          for (let item of data.slokam_timestamps) {
+            const start = parseFloat(item.start_time_seconds);
+            const end = parseFloat(item.end_time_seconds);
+            const label = parseInt(item.slokam_number, 10);
+            if (!isNaN(start) && !isNaN(end) && !isNaN(label)) {
+              timestamps.push({ start, end, label });
+            }
+          }
         }
+      } catch (e) {
+        console.error("Failed to parse JSON timestamps:", e);
+      }
+    } else {
+      // TSV format
+      const lines = text.split('\n');
+      const tempPoints = [];
+      for (let line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const parts = trimmed.split(/\s+/);
+        if (parts.length >= 3) {
+          const start = parseFloat(parts[0]);
+          const label = parseInt(parts[2], 10);
+          if (!isNaN(start) && !isNaN(label)) {
+            tempPoints.push({ start, label });
+          }
+        }
+      }
+      
+      // Sort points by start time
+      tempPoints.sort((a, b) => a.start - b.start);
+      
+      // Convert points to ranges (end of item i is start of item i+1)
+      for (let i = 0; i < tempPoints.length; i++) {
+        const start = tempPoints[i].start;
+        const label = tempPoints[i].label;
+        const nextStart = i + 1 < tempPoints.length ? tempPoints[i + 1].start : Infinity;
+        timestamps.push({
+          start,
+          end: nextStart,
+          label
+        });
       }
     }
     return timestamps.sort((a, b) => a.start - b.start);
+  };
+
+  // Helper to initialize HTML5 Audio cleanly and avoid race conditions
+  const initializeAudio = (track, targetTime = 0, autoPlay = true) => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
+    const audio = new Audio(`./audio/${track.audioFile}`);
+    audioRef.current = audio;
+    audio.playbackRate = audioSpeed;
+    setAudioTime(targetTime);
+
+    audio.addEventListener('timeupdate', () => {
+      setAudioTime(audio.currentTime);
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      setAudioDuration(audio.duration);
+      if (targetTime > 0) {
+        audio.currentTime = targetTime;
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      setIsAudioPlaying(false);
+      setActiveShlokaLabel(null);
+    });
+
+    if (autoPlay) {
+      if (targetTime > 0) {
+        // Wait for loadedmetadata before calling play to ensure seek is registered
+        audio.addEventListener('loadedmetadata', function onLoaded() {
+          audio.removeEventListener('loadedmetadata', onLoaded);
+          audio.play()
+            .then(() => {
+              setIsAudioPlaying(true);
+            })
+            .catch(err => {
+              console.error('Audio play failed inside loadedmetadata:', err);
+            });
+        });
+      } else {
+        audio.play()
+          .then(() => {
+            setIsAudioPlaying(true);
+          })
+          .catch(err => {
+            console.error('Audio play failed:', err);
+          });
+      }
+    }
   };
 
   const handlePlayPause = () => {
     if (!selectedTrack) return;
     
     if (!audioRef.current) {
-      const audio = new Audio(`./audio/${selectedTrack.audioFile}`);
-      audioRef.current = audio;
-      audio.playbackRate = audioSpeed;
-      
-      audio.addEventListener('timeupdate', () => {
-        setAudioTime(audio.currentTime);
-      });
-      
-      audio.addEventListener('loadedmetadata', () => {
-        setAudioDuration(audio.duration);
-      });
-      
-      audio.addEventListener('ended', () => {
-        setIsAudioPlaying(false);
-        setActiveShlokaLabel(null);
-      });
-      
-      audio.play().then(() => {
-        setIsAudioPlaying(true);
-      }).catch(err => {
-        console.error('Audio playback failed:', err);
-      });
+      initializeAudio(selectedTrack, audioTime, true);
     } else {
       if (isAudioPlaying) {
         audioRef.current.pause();
@@ -335,36 +413,20 @@ export default function App() {
     const targetTime = stamp.start;
     
     if (!audioRef.current) {
-      const audio = new Audio(`./audio/${selectedTrack.audioFile}`);
-      audioRef.current = audio;
-      
-      audio.addEventListener('timeupdate', () => {
-        setAudioTime(audio.currentTime);
-      });
-      
-      audio.addEventListener('loadedmetadata', () => {
-        setAudioDuration(audio.duration);
-        audio.currentTime = targetTime;
-      });
-      
-      audio.addEventListener('ended', () => {
-        setIsAudioPlaying(false);
-        setActiveShlokaLabel(null);
-      });
+      initializeAudio(selectedTrack, targetTime, true);
     } else {
       audioRef.current.currentTime = targetTime;
+      audioRef.current.playbackRate = audioSpeed;
+      setAudioTime(targetTime);
+      
+      audioRef.current.play()
+        .then(() => {
+          setIsAudioPlaying(true);
+        })
+        .catch(err => {
+          console.error('Playback failed on shloka click:', err);
+        });
     }
-    
-    audioRef.current.playbackRate = audioSpeed;
-    setAudioTime(targetTime);
-    
-    audioRef.current.play()
-      .then(() => {
-        setIsAudioPlaying(true);
-      })
-      .catch(err => {
-        console.error('Playback failed on shloka click:', err);
-      });
   };
 
   const handleTrackChange = (trackId) => {
@@ -381,42 +443,18 @@ export default function App() {
 
     setSelectedTrack(track);
 
+    const isJson = track.labelsFile.toLowerCase().endsWith('.json');
     fetch(`./audio/${track.labelsFile}`)
       .then(res => {
         if (!res.ok) throw new Error('No labels');
         return res.text();
       })
-      .then(tsvText => {
-        const parsed = parseLabels(tsvText);
+      .then(text => {
+        const parsed = parseLabels(text, isJson);
         setAudioTimestamps(parsed);
         setHasAudio(true);
 
-        const audio = new Audio(`./audio/${track.audioFile}`);
-        audioRef.current = audio;
-        audio.playbackRate = audioSpeed;
-        setAudioTime(currentPosition);
-
-        audio.addEventListener('timeupdate', () => {
-          setAudioTime(audio.currentTime);
-        });
-        
-        audio.addEventListener('loadedmetadata', () => {
-          setAudioDuration(audio.duration);
-          audio.currentTime = currentPosition;
-        });
-        
-        audio.addEventListener('ended', () => {
-          setIsAudioPlaying(false);
-          setActiveShlokaLabel(null);
-        });
-
-        if (wasPlaying) {
-          audio.play().then(() => {
-            setIsAudioPlaying(true);
-          }).catch(err => {
-            console.error('Audio play resumption failed:', err);
-          });
-        }
+        initializeAudio(track, currentPosition, wasPlaying);
       })
       .catch((err) => {
         console.error('Failed to change audio track:', err);
@@ -455,9 +493,8 @@ export default function App() {
     }
     let active = null;
     for (let i = 0; i < audioTimestamps.length; i++) {
-      if (audioTime >= audioTimestamps[i].start) {
+      if (audioTime >= audioTimestamps[i].start && audioTime <= audioTimestamps[i].end) {
         active = audioTimestamps[i].label;
-      } else {
         break;
       }
     }
@@ -668,13 +705,14 @@ export default function App() {
       setAvailableTracks(activeSandhi.audioTracks);
       setSelectedTrack(defaultTrack);
 
+      const isJson = defaultTrack.labelsFile.toLowerCase().endsWith('.json');
       fetch(`./audio/${defaultTrack.labelsFile}`)
         .then(res => {
           if (!res.ok) throw new Error('No audio');
           return res.text();
         })
-        .then(tsvText => {
-          const parsed = parseLabels(tsvText);
+        .then(text => {
+          const parsed = parseLabels(text, isJson);
           setAudioTimestamps(parsed);
           setHasAudio(true);
         })
