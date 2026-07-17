@@ -6,19 +6,18 @@ export default function HomeScreen({
   onStartClick
 }) {
   return (
-    <div className="home-screen-container" style={{ paddingTop: '0.2rem' }}>
+    <div className="home-screen-container" style={{ paddingTop: '0.5rem' }}>
       {/* Main Branding Section */}
-      <div className="home-branding" style={{ gap: '0.5rem' }}>
-        <div className="home-logo-wrapper" style={{ marginTop: '0' }}>
+      <div className="home-branding" style={{ gap: '0.6rem' }}>
+        <div className="home-logo-wrapper" style={{ marginTop: '0.2rem' }}>
           <img 
             src="./icons/icon-192.png" 
             alt={`${import.meta.env.VITE_APP_SHORT_TITLE_PREFIX || 'e'}-${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'} Logo`} 
             className="home-logo" 
-            style={{ width: '100px', height: '100px' }}
+            style={{ width: '110px', height: '110px' }}
           />
         </div>
-        <div className="home-welcome-text" style={{ marginTop: '0' }}>welcome to</div>
-        <h1 className="home-app-title" style={{ fontSize: '2.2rem' }}>
+        <h1 className="home-app-title" style={{ fontSize: '2.4rem' }}>
           {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' && (
             <span className="title-e">{import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e'}</span>
           )}
@@ -30,8 +29,8 @@ export default function HomeScreen({
       </div>
 
       {/* Language Selection Row */}
-      <div className="home-lang-section" style={{ padding: '1rem', gap: '0.5rem' }}>
-        <div className="home-lang-instruction">Choose Script / ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</div>
+      <div className="home-lang-section" style={{ padding: '1rem', gap: '0.6rem' }}>
+        <div className="home-lang-instruction">Choose Script</div>
         <div className="home-lang-buttons">
           <button
             className={`btn-control lang-opt-btn ${language === 'kn' ? 'active' : ''}`}
@@ -55,8 +54,8 @@ export default function HomeScreen({
       </div>
 
       {/* Start Button */}
-      <div className="home-start-section" style={{ marginTop: '0.5rem' }}>
-        <button className="home-start-btn" onClick={onStartClick} style={{ padding: '0.6rem 3rem' }}>
+      <div className="home-start-section" style={{ marginTop: '0.8rem' }}>
+        <button className="home-start-btn" onClick={onStartClick} style={{ padding: '0.7rem 3.5rem' }}>
           Start
         </button>
       </div>
