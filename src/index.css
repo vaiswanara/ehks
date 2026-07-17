@@ -1805,4 +1805,42 @@ body {
   }
 }
 
+/* Start Button Home Page Styling */
+.home-start-section {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  width: 100%;
+}
 
+.home-start-btn {
+  background: linear-gradient(135deg, var(--gold) 0%, #D2691E 100%);
+  border: none;
+  border-radius: 30px;
+  color: #FFFFFF;
+  font-family: var(--font-en);
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 0.8rem 4rem;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+  transition: all 0.3s ease;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.home-start-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.6);
+  background: linear-gradient(135deg, #FFD700 0%, var(--gold) 100%);
+}
+
+.home-start-btn:active {
+  transform: translateY(-1px) scale(0.98);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+}
+
+.dark-theme .home-start-btn {
+  color: #121212;
+  background: linear-gradient(135deg, var(--gold) 0%, #FFD700 100%);
+}

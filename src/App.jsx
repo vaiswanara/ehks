@@ -928,31 +928,43 @@ export default function App() {
       
       {/* Main View Area */}
       <div className={`main-content ${hasAudio && !showHome && !showBookmarks && !showHKS ? 'has-audio-player' : ''}`}>
-        <Header
-          toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-          openSearch={() => setSearchOpen(true)}
-          showBookmarks={showBookmarks}
-          setShowBookmarks={handleToggleBookmarks}
-          openSettings={() => setSettingsOpen(true)}
-          fontSizeLevel={fontSizeLevel}
-          increaseFontSize={increaseFontSize}
-          decreaseFontSize={decreaseFontSize}
-          viewMode={viewMode}
-          setViewMode={setViewMode}
-          t={t}
-          showHome={showHome}
-          setShowHome={setShowHome}
-          isInstalled={isInstalled}
-          updateAvailable={updateAvailable}
-          onInstallClick={() => setShowInstallModal(true)}
-          handleRefresh={handleRefresh}
-        />
+        {!showHome && (
+          <Header
+            toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            openSearch={() => setSearchOpen(true)}
+            showBookmarks={showBookmarks}
+            setShowBookmarks={handleToggleBookmarks}
+            openSettings={() => setSettingsOpen(true)}
+            fontSizeLevel={fontSizeLevel}
+            increaseFontSize={increaseFontSize}
+            decreaseFontSize={decreaseFontSize}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            t={t}
+            showHome={showHome}
+            setShowHome={setShowHome}
+            isInstalled={isInstalled}
+            updateAvailable={updateAvailable}
+            onInstallClick={() => setShowInstallModal(true)}
+            handleRefresh={handleRefresh}
+          />
+        )}
         
         <main className="content-body">
           {showHome ? (
             <HomeScreen
               language={language}
               setLanguage={setLanguage}
+              isInstalled={isInstalled}
+              onInstallClick={() => setShowInstallModal(true)}
+              handleRefresh={handleRefresh}
+              updateAvailable={updateAvailable}
+              t={t}
+              onStartClick={() => {
+                setShowHKS(true);
+                setShowHome(false);
+                setShowBookmarks(false);
+              }}
             />
           ) : showHKS ? (
             <div className="hks-sandhi-grid-container" style={{ animation: 'fadeIn 0.3s ease-in-out' }}>
