@@ -455,14 +455,25 @@ export default function App() {
     }
   };
 
-  // Safely seeks the audio element only when it is ready (readyState >= 2),
-  // which is mandatory for Chrome on Android to prevent silent seek resets to 0.
+  // Safely seeks the audio element with double-insurance (immediate seek + 150ms backup seek).
+  // Chrome on Android often silently ignores currentTime seeks performed before the hardware
+  // decoder is fully initialized, so the backup seek guarantees success.
   const safeSeek = (audio, targetTime) => {
+    const doSeek = () => {
+      try {
+        audio.currentTime = targetTime;
+      } catch (e) {
+        console.error("Seek failed:", e);
+      }
+    };
+
     if (audio.readyState >= 2) {
-      audio.currentTime = targetTime;
+      doSeek();
+      setTimeout(doSeek, 150);
     } else {
       const onCanPlay = () => {
-        audio.currentTime = targetTime;
+        doSeek();
+        setTimeout(doSeek, 150);
         audio.removeEventListener('canplay', onCanPlay);
       };
       audio.addEventListener('canplay', onCanPlay);
@@ -544,10 +555,15 @@ export default function App() {
     const targetTime = parseFloat(e.target.value);
     setAudioTime(targetTime);
     if (!selectedTrack) return;
-    // Re-initialize audio with fragment URL from the seek position.
-    // Using currentTime = N directly fails on Android Chrome when that
-    // position isn't buffered yet — the browser silently resets to 0.
-    initializeAudio(selectedTrack, targetTime, isAudioPlaying);
+
+    const blobUrl = blobUrlsRef.current[selectedSandhiId];
+    if (blobUrl && audioRef.current) {
+      // Local Blob file seek is synchronous and instant, do not reload
+      safeSeek(audioRef.current, targetTime);
+    } else {
+      // Re-initialize audio with fragment URL from the seek position
+      initializeAudio(selectedTrack, targetTime, isAudioPlaying);
+    }
   };
 
   const handleSpeedIncrease = () => {
@@ -624,7 +640,7 @@ export default function App() {
           const blobUrl = blobUrlsRef.current[selectedSandhiId];
           if (blobUrl) {
             // For downloaded local blob audio, seeking is synchronous and instant
-            audio.currentTime = targetTime;
+            safeSeek(audio, targetTime);
             audio.muted = false;
             setIsAudioPlaying(true);
           } else {
@@ -1494,11 +1510,6 @@ export default function App() {
                 onChange={handleSeek}
               />
               <span className="audio-time-text">{formatTime(audioDuration)}</span>
-              {downloadedAudios.has(selectedSandhiId) && (
-                <span className="audio-offline-badge" title="Playing from device" style={{ marginLeft: '6px', fontSize: '1.1rem', cursor: 'default' }}>
-                  💾
-                </span>
-              )}
             </div>
             
             {/* Buttons control row */}
