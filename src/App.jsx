@@ -384,6 +384,7 @@ export default function App() {
           URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
         }
         blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
+        switchToDownloadedAudioSource(sandhiId, track);
         setDownloadedAudios(prev => {
           const next = new Set(prev);
           next.add(sandhiId);
@@ -421,6 +422,7 @@ export default function App() {
         URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
       }
       blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
+      switchToDownloadedAudioSource(sandhiId, track);
 
       setDownloadedAudios(prev => {
         const next = new Set(prev);
@@ -523,6 +525,23 @@ export default function App() {
           console.error('Audio play failed:', err);
         });
     }
+  };
+
+  // A completed download previously updated only the cache and the Blob URL map.
+  // The mounted player kept its old network src, so Android still had to seek the
+  // stream. Replace that active source immediately with the local Blob instead.
+  const switchToDownloadedAudioSource = (sandhiId, track) => {
+    const audio = audioRef.current;
+    if (
+      selectedSandhiId !== sandhiId ||
+      !audio ||
+      !audio.getAttribute('src') ||
+      !blobUrlsRef.current[sandhiId]
+    ) return;
+
+    const currentPosition = audio.currentTime;
+    const wasPlaying = !audio.paused && !audio.ended;
+    initializeAudio(track, currentPosition, wasPlaying);
   };
 
   const handlePlayPause = () => {

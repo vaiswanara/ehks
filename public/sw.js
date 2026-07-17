@@ -1,4 +1,5 @@
 const CACHE_NAME = 'hks-cache-v3.1';
+const AUDIO_DOWNLOAD_CACHE = 'hks-audio-downloads-v1';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -29,7 +30,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key !== CACHE_NAME && key !== AUDIO_DOWNLOAD_CACHE) {
             console.log('[Service Worker] Removing old cache:', key);
             return caches.delete(key);
           }
@@ -45,8 +46,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
     return;
   }
-
-  const AUDIO_DOWNLOAD_CACHE = 'hks-audio-downloads-v1';
 
   // Intercept and serve cached audio files with proper HTTP 206 Range requests
   // so Android Chrome can seek offline audio files natively.
