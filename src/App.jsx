@@ -1612,7 +1612,7 @@ export default function App() {
       {showSplash && (
         <div className={`splash-overlay ${fadeSplash ? 'fade-out' : ''}`}>
           <div className="splash-logo-container">
-            <img src="./icons/icon-512.png" alt="HKS Logo" className="splash-logo" />
+            <img src="./icons/splash-icon-512.png" alt="HKS Logo" className="splash-logo" />
           </div>
           <div className="splash-title">
             HARI KATHAAMRUTHA SAARA
