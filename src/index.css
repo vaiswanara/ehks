@@ -952,6 +952,15 @@ body {
   .app-header.on-home-page .header-right .btn-control {
     display: none; /* Hide standard buttons in header on mobile, only keeping PWA flat buttons */
   }
+
+  .flat-btn-label {
+    display: none !important; /* Hide text label on mobile to keep header height uniform */
+  }
+
+  .btn-header-flat {
+    font-size: 1.25rem !important;
+    padding: 0.5rem !important;
+  }
 }
 
 /* Sidebar Backdrop Overlay */
