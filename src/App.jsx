@@ -316,16 +316,19 @@ export default function App() {
   const initializeAudio = (track, targetTime = 0, autoPlay = true) => {
     if (audioRef.current) {
       audioRef.current.pause();
+      audioRef.current.src = '';  // Release the previous stream
       audioRef.current = null;
     }
 
     // Use Media Fragment URL (#t=N) so the browser fetches from targetTime instead of 0.
-    // This is the only reliable cross-platform seek trick for Android Chrome which ignores
-    // programmatic currentTime seeks before the audio stream has buffered enough.
+    // Combined with explicit .load(), this forces Android Chrome to re-initialize
+    // the audio pipeline and respect the fragment position before playback.
     const fragmentSuffix = targetTime > 0 ? `#t=${targetTime}` : '';
-    const audio = new Audio(`./audio/${track.audioFile}${fragmentSuffix}`);
-    audioRef.current = audio;
+    const audio = new Audio();
+    audio.src = `./audio/${track.audioFile}${fragmentSuffix}`;
+    audio.preload = 'auto';
     audio.playbackRate = audioSpeed;
+    audioRef.current = audio;
     setAudioTime(targetTime);
 
     audio.addEventListener('timeupdate', () => {
@@ -340,6 +343,9 @@ export default function App() {
       setIsAudioPlaying(false);
       setActiveShlokaLabel(null);
     });
+
+    // Explicitly call load() to force browser to start fetching from fragment position
+    audio.load();
 
     if (autoPlay) {
       audio.play()
