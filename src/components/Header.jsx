@@ -24,32 +24,56 @@ export default function Header({
   return (
     <header className={`app-header ${showHome ? 'on-home-page' : ''}`}>
       <div className="header-left">
-        <button 
-          className="menu-toggle-btn" 
-          onClick={toggleSidebar}
-          aria-label="Toggle Sidebar"
-        >
-          ☰
-        </button>
-        <span 
-          style={{ 
-            fontWeight: 700, 
-            fontSize: '1.25rem', 
-            color: 'var(--accent)', 
-            cursor: 'pointer', 
-            fontFamily: 'var(--font-en)', 
-            letterSpacing: '1px' 
-          }} 
-          onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
-        >
-          {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' && (
-            <span style={{ textTransform: 'lowercase', fontStyle: 'italic', fontWeight: 600 }}>
-              {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e'}
+        {showHome ? (
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            {!isInstalled && (
+              <button 
+                className="btn-header-flat" 
+                onClick={onInstallClick}
+                title={t.install}
+              >
+                <span>📥</span>
+                <span className="flat-btn-label">{t.install}</span>
+              </button>
+            )}
+            <button 
+              className="btn-header-flat" 
+              onClick={handleRefresh}
+              title={t.refresh}
+            >
+              <span className={updateAvailable ? 'animate-sync' : ''} style={{ display: 'inline-block' }}>🔄</span>
+              <span className="flat-btn-label">{t.refresh}</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            <button 
+              className="menu-toggle-btn" 
+              onClick={toggleSidebar}
+              aria-label="Toggle Sidebar"
+            >
+              ☰
+            </button>
+            <span 
+              style={{ 
+                fontWeight: 700, 
+                fontSize: '1.25rem', 
+                color: 'var(--accent)', 
+                cursor: 'pointer', 
+                fontFamily: 'var(--font-en)', 
+                letterSpacing: '1px' 
+              }} 
+              onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
+            >
+              {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' && (
+                <span style={{ textTransform: 'lowercase', fontStyle: 'italic', fontWeight: 600 }}>
+                  {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e'}
+                </span>
+              )}
+              {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' ? `-${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'}` : (import.meta.env.VITE_APP_SHORT_TITLE || 'HKS')}
             </span>
-          )}
-          {import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== '' ? `-${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'}` : (import.meta.env.VITE_APP_SHORT_TITLE || 'HKS')}
-        </span>
-
+          </>
+        )}
       </div>
 
       {/* Font Size & View Mode Adjusters - Visible only on content / bookmarks pages */}
@@ -94,30 +118,6 @@ export default function Header({
       )}
       
       <div className="header-right">
-        {/* Install and Refresh flat icons, shown only on Home page */}
-        {showHome && (
-          <>
-            {!isInstalled && (
-              <button 
-                className="btn-header-flat" 
-                onClick={onInstallClick}
-                title={t.install}
-              >
-                <span>📥</span>
-                <span className="flat-btn-label">{t.install}</span>
-              </button>
-            )}
-            <button 
-              className="btn-header-flat" 
-              onClick={handleRefresh}
-              title={t.refresh}
-            >
-              <span className={updateAvailable ? 'animate-sync' : ''} style={{ display: 'inline-block' }}>🔄</span>
-              <span className="flat-btn-label">{t.refresh}</span>
-            </button>
-          </>
-        )}
-
         {/* Settings button */}
         <button 
           className="btn-control" 
