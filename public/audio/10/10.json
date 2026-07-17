@@ -152,6 +152,12 @@
             "start_time_seconds": 630.02,
             "end_time_seconds": 652.06,
             "duration_seconds": 22.04
+        },
+        {
+            "slokam_number": 26,
+            "start_time_seconds": 655.32,
+            "end_time_seconds": 669.03,
+            "duration_seconds": 13.71
         }
     ]
 }
