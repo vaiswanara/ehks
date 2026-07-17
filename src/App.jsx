@@ -247,6 +247,8 @@ export default function App() {
   // Audio Player States
   const audioRef = useRef(null);
   const pendingAutoPlayRef = useRef(false); // carries user gesture intent across async audio setup
+  const pendingSeekRef = useRef(null);
+  const audioSourceRef = useRef('');
   const blobUrlsRef = useRef({}); // { sandhiId: blobUrl } — pre-created Blob URLs for downloaded audio
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
@@ -466,29 +468,30 @@ export default function App() {
     }
   };
 
-  // Safely seeks the audio element with double-insurance (immediate seek + 150ms backup seek).
-  // Chrome on Android often silently ignores currentTime seeks performed before the hardware
-  // decoder is fully initialized, so the backup seek guarantees success.
-  const safeSeek = (audio, targetTime) => {
-    const doSeek = () => {
-      try {
-        audio.currentTime = targetTime;
-      } catch (e) {
-        console.error("Seek failed:", e);
-      }
-    };
+  // Do not replace src for a seek: Android Chrome resets its media decoder to 0
+  // when load() is called during playback. Keep the requested position until
+  // metadata is available, then apply it to the existing media element.
+  const applyPendingSeek = (audio) => {
+    const request = pendingSeekRef.current;
+    if (!request || audio.readyState < HTMLMediaElement.HAVE_METADATA) return;
 
-    if (audio.readyState >= 2) {
-      doSeek();
-      setTimeout(doSeek, 150);
-    } else {
-      const onCanPlay = () => {
-        doSeek();
-        setTimeout(doSeek, 150);
-        audio.removeEventListener('canplay', onCanPlay);
-      };
-      audio.addEventListener('canplay', onCanPlay);
+    const duration = Number.isFinite(audio.duration) ? audio.duration : request.target;
+    const target = Math.max(0, Math.min(request.target, duration));
+    try {
+      request.attempts += 1;
+      audio.currentTime = target;
+    } catch (err) {
+      console.error('Seek failed:', err);
     }
+  };
+
+  const requestSeek = (audio, targetTime) => {
+    if (Math.abs(audio.currentTime - targetTime) < 0.05) {
+      pendingSeekRef.current = null;
+      return;
+    }
+    pendingSeekRef.current = { target: targetTime, attempts: 0 };
+    applyPendingSeek(audio);
   };
 
   // Helper to initialize HTML5 Audio cleanly and avoid race conditions (especially on Android)
@@ -499,20 +502,21 @@ export default function App() {
     audio.pause();
 
     const blobUrl = blobUrlsRef.current[selectedSandhiId];
-    const fragmentSuffix = (!blobUrl && targetTime > 0) ? `#t=${targetTime}` : '';
-    audio.src = blobUrl ? blobUrl : `./audio/${track.audioFile}${fragmentSuffix}`;
+    const source = blobUrl || `./audio/${track.audioFile}`;
     audio.playbackRate = audioSpeed;
     setAudioTime(targetTime);
 
-    // Explicitly call load() to force browser to start fetching
-    audio.load();
+    // Reload only when selecting a different recording, never for a seek.
+    if (audioSourceRef.current !== source) {
+      audioSourceRef.current = source;
+      audio.src = source;
+      audio.load();
+    }
+    requestSeek(audio, targetTime);
 
     if (autoPlay) {
       audio.play()
         .then(() => {
-          if (targetTime > 0) {
-            safeSeek(audio, targetTime);
-          }
           setIsAudioPlaying(true);
         })
         .catch(err => {
@@ -532,9 +536,15 @@ export default function App() {
         audioRef.current.pause();
         setIsAudioPlaying(false);
       } else {
-        // Resume: re-initialize from current paused position using fragment URL
-        // (avoids Android Chrome resetting to 0 on unpause after a long pause)
-        initializeAudio(selectedTrack, audioTime, true);
+        const audio = audioRef.current;
+        if (!audio.getAttribute('src')) {
+          initializeAudio(selectedTrack, audioTime, true);
+        } else {
+          requestSeek(audio, audioTime);
+          audio.play().then(() => setIsAudioPlaying(true)).catch(err => {
+            console.error('Audio play failed:', err);
+          });
+        }
       }
     }
   };
@@ -544,12 +554,9 @@ export default function App() {
     setAudioTime(targetTime);
     if (!selectedTrack) return;
 
-    const blobUrl = blobUrlsRef.current[selectedSandhiId];
-    if (blobUrl && audioRef.current) {
-      // Local Blob file seek is synchronous and instant, do not reload
-      safeSeek(audioRef.current, targetTime);
+    if (audioRef.current && audioRef.current.getAttribute('src')) {
+      requestSeek(audioRef.current, targetTime);
     } else {
-      // Re-initialize audio with fragment URL from the seek position
       initializeAudio(selectedTrack, targetTime, isAudioPlaying);
     }
   };
@@ -573,7 +580,7 @@ export default function App() {
   // Waits until targetTime is within audio.buffered ranges, then seeks.
   // Retries every 250ms for up to 5s. On Android, currentTime seek is
   // silently ignored when the position isn't buffered yet, so we poll first.
-  const seekWhenBuffered = (audio, targetTime) => {
+  const _seekWhenBuffered = (audio, targetTime) => {
     const MAX_RETRIES = 20; // 20 × 250ms = 5s max wait
     let retries = 0;
 
@@ -617,27 +624,17 @@ export default function App() {
       return;
     }
 
-    if (audioRef.current) {
+    if (audioRef.current && audioRef.current.getAttribute('src')) {
       const audio = audioRef.current;
-      audio.muted = true;
       audio.playbackRate = audioSpeed;
       setAudioTime(targetTime);
+      requestSeek(audio, targetTime);
 
       audio.play()
         .then(() => {
-          const blobUrl = blobUrlsRef.current[selectedSandhiId];
-          if (blobUrl) {
-            // For downloaded local blob audio, seeking is synchronous and instant
-            safeSeek(audio, targetTime);
-            audio.muted = false;
-            setIsAudioPlaying(true);
-          } else {
-            // For streaming audio, wait until buffered before seeking to prevent Android resets
-            seekWhenBuffered(audio, targetTime);
-          }
+          setIsAudioPlaying(true);
         })
         .catch(err => {
-          audio.muted = false;
           console.error('Playback failed on shloka click:', err);
         });
     } else {
@@ -690,6 +687,8 @@ export default function App() {
       audioRef.current.pause();
       audioRef.current.src = '';
     }
+    audioSourceRef.current = '';
+    pendingSeekRef.current = null;
     setIsAudioPlaying(false);
     setAudioTime(0);
     setAudioDuration(0);
@@ -1588,7 +1587,23 @@ export default function App() {
         ref={audioRef}
         preload="auto"
         onTimeUpdate={(e) => setAudioTime(e.target.currentTime)}
-        onLoadedMetadata={(e) => setAudioDuration(e.target.duration)}
+        onLoadedMetadata={(e) => {
+          setAudioDuration(e.target.duration);
+          applyPendingSeek(e.target);
+        }}
+        onCanPlay={(e) => applyPendingSeek(e.target)}
+        onSeeked={(e) => {
+          const request = pendingSeekRef.current;
+          if (!request) return;
+
+          // A few Android devices acknowledge seeked before the hardware decoder
+          // has landed on the requested sample. Retry a bounded number of times.
+          if (Math.abs(e.target.currentTime - request.target) > 0.25 && request.attempts < 3) {
+            window.setTimeout(() => applyPendingSeek(e.target), 50);
+          } else {
+            pendingSeekRef.current = null;
+          }
+        }}
         onEnded={() => {
           setIsAudioPlaying(false);
           setActiveShlokaLabel(null);
