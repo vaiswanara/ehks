@@ -392,7 +392,15 @@
       "te": "శ్రీ అనుక్రమణికా తారతమ్య సంధి",
       "de": "श्री अनुक्रमणिका तारतम्य संधि"
     },
-    "file": "27.md"
+    "file": "27.md",
+    "audioTracks": [
+      {
+        "id": "female",
+        "name": "Female",
+        "audioFile": "27/27_female.m4a",
+        "labelsFile": "27/27.json"
+      }
+    ]
   },
   {
     "id": 28,
