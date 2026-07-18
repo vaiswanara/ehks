@@ -227,7 +227,7 @@ export default function App() {
   const [language, setLanguage] = useState(() => localStorage.getItem('has_lang') || 'kn');
   
   // Translation Helper
-  const t = uiTranslations[language] || uiTranslations['en'];
+  const t = uiTranslations['en'];
   
   // Data States
   const [sandhis, setSandhis] = useState([]);

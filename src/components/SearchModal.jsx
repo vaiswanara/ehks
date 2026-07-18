@@ -115,7 +115,7 @@ export default function SearchModal({
   const [shortcutMatch, setShortcutMatch] = useState(null); // { sandhiId, shlokaId }
   
   const inputRef = useRef(null);
-  const langText = t[language] || t['en'];
+  const langText = t['en'];
 
   useEffect(() => {
     if (isOpen) {
