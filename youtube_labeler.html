@@ -570,6 +570,7 @@
     // Live labeling state variables
     let currentShloka = 1;
     let tempStart = null;
+    let loadedVideoId = "OaqF3_g0_uE";
 
     // Standard Youtube IFrame Loader API callback
     function onYouTubeIframeAPIReady() {
@@ -578,6 +579,7 @@
     }
 
     function initPlayer(videoId) {
+      loadedVideoId = videoId;
       player = new YT.Player('youtube-iframe-player', {
         videoId: videoId,
         playerVars: {
@@ -648,6 +650,7 @@
       
       if (player && typeof player.loadVideoById === 'function') {
         player.loadVideoById(videoId);
+        loadedVideoId = videoId;
         resetLabelerState();
       }
     }
@@ -930,6 +933,7 @@
       const filename = `${sandhiId}.json`;
       
       const outputData = {
+        youtube_id: loadedVideoId,
         slokam_timestamps: timestamps.sort((a, b) => a.slokam_number - b.slokam_number)
       };
 
@@ -964,6 +968,15 @@
               start_time_seconds: parseFloat(item.start_time_seconds),
               end_time_seconds: parseFloat(item.end_time_seconds)
             }));
+            
+            // Auto-load YouTube video if present in JSON
+            if (data.youtube_id) {
+              loadedVideoId = data.youtube_id;
+              document.getElementById("youtube-url").value = data.youtube_id;
+              if (player && typeof player.loadVideoById === 'function') {
+                player.loadVideoById(data.youtube_id);
+              }
+            }
             
             // Realign current shloka counter
             timestamps.sort((a, b) => a.slokam_number - b.slokam_number);
