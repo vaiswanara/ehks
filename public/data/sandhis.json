@@ -511,10 +511,10 @@
       {
         "id": "youtube",
         "name": "YouTube Version",
-        "youtubeUrl": "",
-        "youtubeId": "",
+        "youtubeUrl": "https://www.youtube.com/watch?v=IDjRRVROcLU",
+        "youtubeId": "IDjRRVROcLU",
         "labelsFile": "YouTube_url_TimeStamp/26.json",
-        "channelName": "",
+        "channelName": "Dha3 Aithal",
         "singerName": ""
       }
     ]

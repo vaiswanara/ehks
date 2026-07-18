@@ -1,0 +1,50 @@
+{
+  "youtube_id": "IDjRRVROcLU",
+  "slokam_timestamps": [
+    {
+      "slokam_number": 0,
+      "start_time_seconds": 1.976,
+      "end_time_seconds": 13.188
+    },
+    {
+      "slokam_number": 1,
+      "start_time_seconds": 24.395,
+      "end_time_seconds": 46.338
+    },
+    {
+      "slokam_number": 2,
+      "start_time_seconds": 46.501,
+      "end_time_seconds": 69.003
+    },
+    {
+      "slokam_number": 3,
+      "start_time_seconds": 69.179,
+      "end_time_seconds": 91.606
+    },
+    {
+      "slokam_number": 4,
+      "start_time_seconds": 91.786,
+      "end_time_seconds": 114.334
+    },
+    {
+      "slokam_number": 5,
+      "start_time_seconds": 114.546,
+      "end_time_seconds": 137.175
+    },
+    {
+      "slokam_number": 6,
+      "start_time_seconds": 137.354,
+      "end_time_seconds": 160.403
+    },
+    {
+      "slokam_number": 7,
+      "start_time_seconds": 160.606,
+      "end_time_seconds": 183.067
+    },
+    {
+      "slokam_number": 8,
+      "start_time_seconds": 183.28,
+      "end_time_seconds": 199.51
+    }
+  ]
+}

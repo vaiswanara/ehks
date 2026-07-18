@@ -147,6 +147,96 @@ const uiTranslations = {
     downloadAudio: 'Download Audio',
     deleteAudio: 'Remove Download',
     downloading: 'Downloading'
+  },
+  ta: {
+    appTitle: import.meta.env.VITE_APP_TITLE_TA || 'ஹரிகதாம்ருதசார',
+    sandhisList: import.meta.env.VITE_APP_CHAPTERS_LABEL_TA || 'சந்திகள்',
+    menu: 'மெனு',
+    search: 'தேடு',
+    bookmarks: 'புத்தகக்குறிகள்',
+    settings: 'அமைப்புகள்',
+    preface: 'முகவுரை / PREFACE',
+    comingSoon: 'விரைவில் வருகிறது',
+    comingSoonDesc: `"{title}" விரைவில் கிடைக்கும். நன்றி!`,
+    loading: 'ஏற்றப்படுகிறது...',
+    scrollView: 'ஸ்க்ரோல் வியூ',
+    focusMode: 'ஃபோகஸ் மோட்',
+    sandhi: import.meta.env.VITE_APP_CHAPTER_SINGLE_TA || 'சந்தி',
+    shloka: import.meta.env.VITE_APP_VERSE_SINGLE_TA || 'பாடல்',
+    toastCopied: `${import.meta.env.VITE_APP_VERSE_SINGLE_TA || 'பாடல்'} நகலெடுக்கப்பட்டது!`,
+    toastCopyUnsupported: 'நகலெடுக்கப்பட்டது (பகிர்வு ஆதரிக்கப்படவில்லை)',
+    toastBookmarkAdded: 'புத்தகக்குறியில் சேர்க்கப்பட்டது!',
+    toastBookmarkRemoved: 'புத்தகக்குறியில் இருந்து நீக்கப்பட்டது',
+    bookmarksTitle: 'புத்தகக்குறிகள்',
+    bookmarksSub: `உங்களுக்கு பிடித்த பாடல்களை இங்கே காண்க.`,
+    noBookmarksTitle: 'புத்தகக்குறிகள் எதுவும் இல்லை',
+    noBookmarksDesc: `பாடலின் மேல் உள்ள இதய (❤️) குறியை அழுத்தி இங்கே சேமிக்கவும்.`,
+    install: 'நிறுவு',
+    refresh: 'புதுப்பி',
+    selectSandhi: `சந்தியைத் தேர்ந்தெடுக்கவும்`,
+    downloadAudio: 'ஆடியோ பதிவிறக்கம்',
+    deleteAudio: 'பதிவிறக்கத்தை நீக்கு',
+    downloading: 'பதிவிறக்கம் செய்யப்படுகிறது'
+  },
+  tu: {
+    appTitle: import.meta.env.VITE_APP_TITLE_TU || 'ಹರಿಕಥಾಮೃತಸಾರ',
+    sandhisList: import.meta.env.VITE_APP_CHAPTERS_LABEL_TU || 'ಸಂಧಿಲು',
+    menu: 'ಮೆನು',
+    search: 'ನಾಡುಲೆ',
+    bookmarks: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಲು',
+    settings: 'ಸಂಯೋಜನೆಲು',
+    preface: 'ಪೀಠಿಕೆ / PREFACE',
+    comingSoon: 'ಬರಲಿಪ್ಪುನವು',
+    comingSoonDesc: `"{title}" ಬೇಗನೆ ತಿಕ್ಕುನವು. ಸೊಲ್ಮೆಲು!`,
+    loading: 'ಲೋಡ್ ಆವೊಂದುಂಡು...',
+    scrollView: 'ಸ್ಕ್ರೋಲ್ ವ್ಯೂ',
+    focusMode: 'ಫೋಕಸ್ ಮೋಡ್',
+    sandhi: import.meta.env.VITE_APP_CHAPTER_SINGLE_TU || 'ಸಂಧಿ',
+    shloka: import.meta.env.VITE_APP_VERSE_SINGLE_TU || 'ಪದ್ಯ',
+    toastCopied: `ಪದ್ಯ ಕಾಪಿ ಆಂಡ್!`,
+    toastCopyUnsupported: 'ಕಾಪಿ ಆಂಡ್ (ಶೇರ್ ಮಲ್ಪರೆ ಆಪುಜಿ)',
+    toastBookmarkAdded: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಗ್ ಸೇರಾಯ್ತುಂಡು!',
+    toastBookmarkRemoved: 'ಬುಕ್‌ಮಾರ್ಕ್ ಡ್ದ್ ದೆತ್ತ್‌ದ್ ಬುಡಾಯ್ತುಂಡು',
+    bookmarksTitle: 'ಬುಕ್‌ಮಾರ್ಕ್‌ಲು',
+    bookmarksSub: `ನಿಕ್ಲೆನ ಇಷ್ಟದ ಪದ್ಯಲೆನ್ ಮೂಲು ತೂಲೆ.`,
+    noBookmarksTitle: 'ಓವ್ವೇ ಬುಕ್‌ಮಾರ್ಕ್‌ಲು ಇಜ್ಜಿ',
+    noBookmarksDesc: `ಪದ್ಯದ ಮಿತ್ತಿಪ್ಪುನ হৃদয় (❤️) ಗುರುತುನು ಒತ್ತುನ ಮುಖಾಂತರ ಮೂಲು ಒರಿಪುಲೆ.`,
+    install: 'ಇನ್‌ಸ್ಟಾಲ್',
+    refresh: 'ರಿಫ್ರೆಶ್',
+    selectSandhi: `ಸಂಧಿನ್ ಆಯ್ದ ಮಲ್ಪುಲೆ`,
+    downloadAudio: 'ಆಡಿಯೋ ಡೌನ್‌ಲೋಡ್',
+    deleteAudio: 'ಡೌನ್‌ಲೋಡ್ ದೆಪ್ಪುಲೆ',
+    downloading: 'ಡೌನ್‌ಲೋಡ್ ಆವೊಂದುಂಡು'
+  },
+  hi: {
+    appTitle: import.meta.env.VITE_APP_TITLE_HI || 'हरिकथामृतसार',
+    sandhisList: import.meta.env.VITE_APP_CHAPTERS_LABEL_HI || 'संधियां',
+    menu: 'मेन्यू',
+    search: 'खोजें',
+    bookmarks: 'बुकमार्क',
+    settings: 'सेटिंग्स',
+    preface: 'प्रस्तावना / PREFACE',
+    comingSoon: 'जल्द ही आ रहा है',
+    comingSoonDesc: `"{title}" जल्द ही उपलब्ध होगा। धन्यवाद!`,
+    loading: 'लोड हो रहा है...',
+    scrollView: 'स्क्रॉल व्यू',
+    focusMode: 'फोकस मोड',
+    sandhi: import.meta.env.VITE_APP_CHAPTER_SINGLE_HI || 'संधि',
+    shloka: import.meta.env.VITE_APP_VERSE_SINGLE_HI || 'श्लोक',
+    toastCopied: `श्लोक कॉपी किया गया!`,
+    toastCopyUnsupported: 'कॉपी किया गया (साझा असमर्थित)',
+    toastBookmarkAdded: 'बुकमार्क में जोड़ा गया!',
+    toastBookmarkRemoved: 'बुकमार्क से हटाया गया',
+    bookmarksTitle: 'बुकमार्क',
+    bookmarksSub: `अपने पसंदीदा श्लोकों को यहाँ देखें।`,
+    noBookmarksTitle: 'कोई बुकमार्क नहीं',
+    noBookmarksDesc: 'किसी श्लोक के ऊपर दिल (❤️) के निशान पर क्लिक करके यहाँ सहेजें।',
+    install: 'इंस्टॉल',
+    refresh: 'रिफ्रेश',
+    selectSandhi: `संधि चुनें`,
+    downloadAudio: 'ऑडियो डाउनलोड करें',
+    deleteAudio: 'डाउनलोड हटाएं',
+    downloading: 'डाउनलोड हो रहा है'
   }
 };
 
@@ -577,7 +667,7 @@ export default function App() {
     const isYoutube = track && (track.youtubeId || track.youtubeUrl);
     setSelectedTrack(track);
 
-    fetch(`./audio/${track.labelsFile}`)
+    fetch(`./data/${track.labelsFile}`)
       .then(res => {
         if (!res.ok) throw new Error('No labels');
         return res.text();
@@ -907,7 +997,7 @@ export default function App() {
       setAvailableTracks(activeSandhi.audioTracks);
       setSelectedTrack(defaultTrack);
 
-      fetch(`./audio/${defaultTrack.labelsFile}`)
+      fetch(`./data/${defaultTrack.labelsFile}`)
         .then(res => {
           if (!res.ok) throw new Error('No audio');
           return res.text();

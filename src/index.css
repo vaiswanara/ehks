@@ -1163,9 +1163,30 @@ body {
   color: #FFFFFF !important;
 }
 
+.lang-opt-btn:nth-child(4) {
+  background: linear-gradient(135deg, #8A1A4E 0%, #D13E7F 100%) !important;
+  border-color: #8A1A4E !important;
+  color: #FFFFFF !important;
+}
+
+.lang-opt-btn:nth-child(5) {
+  background: linear-gradient(135deg, #51228A 0%, #8747E0 100%) !important;
+  border-color: #51228A !important;
+  color: #FFFFFF !important;
+}
+
+.lang-opt-btn:nth-child(6) {
+  background: linear-gradient(135deg, #A85A00 0%, #E68A19 100%) !important;
+  border-color: #A85A00 !important;
+  color: #FFFFFF !important;
+}
+
 .lang-opt-btn:nth-child(1):hover,
 .lang-opt-btn:nth-child(2):hover,
-.lang-opt-btn:nth-child(3):hover {
+.lang-opt-btn:nth-child(3):hover,
+.lang-opt-btn:nth-child(4):hover,
+.lang-opt-btn:nth-child(5):hover,
+.lang-opt-btn:nth-child(6):hover {
   filter: brightness(1.1);
   transform: translateY(-2px);
 }

@@ -52,6 +52,24 @@ export default function HomeScreen({
           >
             देवनागरी
           </button>
+          <button
+            className={`btn-control lang-opt-btn ${language === 'ta' ? 'active' : ''}`}
+            onClick={() => setLanguage('ta')}
+          >
+            தமிழ்
+          </button>
+          <button
+            className={`btn-control lang-opt-btn ${language === 'tu' ? 'active' : ''}`}
+            onClick={() => setLanguage('tu')}
+          >
+            ತುಳು
+          </button>
+          <button
+            className={`btn-control lang-opt-btn ${language === 'hi' ? 'active' : ''}`}
+            onClick={() => setLanguage('hi')}
+          >
+            हिन्दी
+          </button>
         </div>
       </div>
 
