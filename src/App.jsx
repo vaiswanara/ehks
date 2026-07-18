@@ -1481,6 +1481,19 @@ export default function App() {
               </div>
             </div>
           </div>
+          {selectedTrack && (selectedTrack.channelName || selectedTrack.singerName) && (
+            <div className="audio-attribution-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '0.65rem', color: 'var(--text-secondary)', textAlign: 'center', marginTop: '6px', opacity: 0.8, fontStyle: 'italic' }}>
+              {selectedTrack.channelName && (
+                <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+                  <svg viewBox="0 0 24 24" style={{ width: '12px', height: '12px', fill: '#FF0000', marginRight: '4px', verticalAlign: 'middle' }}>
+                    <path d="M23.498 6.163c-.272-.98-1.09-1.755-2.127-2.026C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.37.537c-1.037.27-1.855 1.047-2.128 2.026C0 8.002 0 12 0 12s0 3.998.502 5.837c.272.98 1.09 1.755 2.127 2.026C4.5 20.4 12 20.4 12 20.4s7.5 0 9.37-.537c1.037-.27 1.855-1.047 2.128-2.026C24 15.998 24 12 24 12s0-3.998-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                  YouTube Channel: {selectedTrack.channelName}
+                </span>
+              )}
+              {selectedTrack.singerName && ` | 🎤 Singer: ${selectedTrack.singerName}`}
+            </div>
+          )}
         </div>
       )}
 
