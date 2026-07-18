@@ -1074,21 +1074,24 @@ export default function App() {
     const currentSandhi = sandhis.find(s => s.id === targetSandhiId);
     const sandhiTitle = currentSandhi ? `${currentSandhi.id}. ${currentSandhi.titles[language]}` : '';
     
+    // Support both raw shloka object (which has id) and bookmark object (which has shlokaId)
+    const shlokaId = shloka.id !== undefined ? shloka.id : shloka.shlokaId;
+    
     const isAlreadyBookmarked = bookmarks.some(
-      b => b.sandhiId === targetSandhiId && b.shlokaId === shloka.id
+      b => b.sandhiId === targetSandhiId && b.shlokaId === shlokaId
     );
     
     let updatedBookmarks;
     if (isAlreadyBookmarked) {
       updatedBookmarks = bookmarks.filter(
-        b => !(b.sandhiId === targetSandhiId && b.shlokaId === shloka.id)
+        b => !(b.sandhiId === targetSandhiId && b.shlokaId === shlokaId)
       );
       showToast(t.toastBookmarkRemoved);
     } else {
       const newBookmark = {
         sandhiId: targetSandhiId,
         sandhiTitle: sandhiTitle,
-        shlokaId: shloka.id,
+        shlokaId: shlokaId,
         lines: shloka.lines
       };
       updatedBookmarks = [...bookmarks, newBookmark];
