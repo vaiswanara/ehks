@@ -192,10 +192,7 @@ export default function App() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [appVersion, setAppVersion] = useState('v3.1');
-  // Offline Audio Download states
-  const [downloadedAudios, setDownloadedAudios] = useState(new Set()); // Set of sandhiIds
-  const [downloadingProgress, setDownloadingProgress] = useState({}); // { sandhiId: 0-100 }
-  const AUDIO_DOWNLOAD_CACHE = 'hks-audio-downloads-v1';
+
   
   const triggerAndroidInstall = () => {
     if (deferredPrompt) {
@@ -245,13 +242,9 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState('');
 
   // Audio Player States
-  const audioRef = useRef(null);
   const pendingAutoPlayRef = useRef(false); // carries user gesture intent across async audio setup
-  const pendingSeekRef = useRef(null);
-  const audioSourceRef = useRef('');
   const initializeAudioRef = useRef(null);
   const isAudioPlayingRef = useRef(false);
-  const blobUrlsRef = useRef({}); // { sandhiId: blobUrl } — pre-created Blob URLs for downloaded audio
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
@@ -262,6 +255,141 @@ export default function App() {
   const [selectedTrack, setSelectedTrack] = useState(null);
   const [availableTracks, setAvailableTracks] = useState([]);
   isAudioPlayingRef.current = isAudioPlaying;
+
+  const youtubePlayerRef = useRef(null);
+  const youtubePollerRef = useRef(null);
+
+  // Load YouTube IFrame Player API dynamically
+  useEffect(() => {
+    if (!window.YT) {
+      const tag = document.createElement('script');
+      tag.src = "https://www.youtube.com/iframe_api";
+      const firstScriptTag = document.getElementsByTagName('script')[0];
+      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    }
+  }, []);
+
+  const getYoutubeId = (urlOrId) => {
+    if (!urlOrId) return null;
+    if (/^[a-zA-Z0-9_-]{11}$/.test(urlOrId)) {
+      return urlOrId;
+    }
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = urlOrId.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+  };
+
+  const ensureYoutubePlayer = (videoId, autoPlay = false, targetTime = 0) => {
+    if (!window.YT || !window.YT.Player) {
+      setTimeout(() => ensureYoutubePlayer(videoId, autoPlay, targetTime), 100);
+      return;
+    }
+
+    if (youtubePlayerRef.current && typeof youtubePlayerRef.current.loadVideoById === 'function') {
+      try {
+        if (autoPlay) {
+          youtubePlayerRef.current.loadVideoById({
+            videoId: videoId,
+            startSeconds: targetTime
+          });
+          setIsAudioPlaying(true);
+        } else {
+          youtubePlayerRef.current.cueVideoById({
+            videoId: videoId,
+            startSeconds: targetTime
+          });
+        }
+        youtubePlayerRef.current.setPlaybackRate(audioSpeed);
+      } catch (err) {
+        console.error("Error setting video in existing YouTube player:", err);
+      }
+    } else {
+      const el = document.getElementById('youtube-player-element');
+      if (!el) {
+        setTimeout(() => ensureYoutubePlayer(videoId, autoPlay, targetTime), 100);
+        return;
+      }
+
+      try {
+        youtubePlayerRef.current = new window.YT.Player('youtube-player-element', {
+          height: '1',
+          width: '1',
+          videoId: videoId,
+          playerVars: {
+            playsinline: 1,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            rel: 0,
+            showinfo: 0,
+            iv_load_policy: 3,
+            modestbranding: 1
+          },
+          events: {
+            onReady: (event) => {
+              event.target.setPlaybackRate(audioSpeed);
+              if (targetTime > 0) {
+                event.target.seekTo(targetTime, true);
+              }
+              if (autoPlay) {
+                event.target.playVideo();
+                setIsAudioPlaying(true);
+              }
+              setAudioDuration(event.target.getDuration() || 0);
+            },
+            onStateChange: (event) => {
+              if (event.data === window.YT.PlayerState.PLAYING) {
+                setIsAudioPlaying(true);
+                setAudioDuration(event.target.getDuration() || 0);
+              } else if (event.data === window.YT.PlayerState.PAUSED) {
+                setIsAudioPlaying(false);
+              } else if (event.data === window.YT.PlayerState.ENDED) {
+                setIsAudioPlaying(false);
+                setActiveShlokaLabel(null);
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error("Error initializing YouTube Player:", err);
+      }
+    }
+  };
+
+  // Poll YouTube player time when playing
+  useEffect(() => {
+    const isYoutube = selectedTrack && (selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+    if (isYoutube && isAudioPlaying) {
+      youtubePollerRef.current = setInterval(() => {
+        if (youtubePlayerRef.current && typeof youtubePlayerRef.current.getCurrentTime === 'function') {
+          try {
+            const currentTime = youtubePlayerRef.current.getCurrentTime();
+            if (currentTime !== undefined && !isNaN(currentTime)) {
+              setAudioTime(currentTime);
+            }
+            const duration = youtubePlayerRef.current.getDuration();
+            if (duration && !isNaN(duration) && duration > 0) {
+              setAudioDuration(duration);
+            }
+          } catch (e) {
+            console.error("Error polling YouTube current time:", e);
+          }
+        }
+      }, 250);
+    } else {
+      if (youtubePollerRef.current) {
+        clearInterval(youtubePollerRef.current);
+        youtubePollerRef.current = null;
+      }
+    }
+
+    return () => {
+      if (youtubePollerRef.current) {
+        clearInterval(youtubePollerRef.current);
+        youtubePollerRef.current = null;
+      }
+    };
+  }, [isAudioPlaying, selectedTrack]);
 
   // Parse labels from TSV (Audacity) or JSON format with auto-detection
   const parseLabels = (text) => {
@@ -332,242 +460,39 @@ export default function App() {
     return timestamps.sort((a, b) => a.start - b.start);
   };
 
-  // Scan Cache API to find already-downloaded audio files, pre-populate blob URLs,
-  // and update downloadedAudios state.
-  useEffect(() => {
-    if (sandhis.length === 0) return;
-    const checkCachedAudios = async () => {
-      try {
-        const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-        const downloaded = new Set();
-        for (const s of sandhis) {
-          if (s.audioTracks && s.audioTracks.length > 0) {
-            const track = s.audioTracks[0];
-            const url = `./audio/${track.audioFile}`;
-            const absoluteUrl = new URL(url, window.location.origin).toString();
-            const cached = await cache.match(absoluteUrl);
-            if (cached) {
-              downloaded.add(s.id);
-              const blob = await cached.blob();
-              // Revoke old object URL if exists to avoid leaks
-              if (blobUrlsRef.current[s.id]) {
-                URL.revokeObjectURL(blobUrlsRef.current[s.id]);
-              }
-              blobUrlsRef.current[s.id] = URL.createObjectURL(blob);
-            }
-          }
-        }
-        setDownloadedAudios(downloaded);
-      } catch (e) {
-        console.error("Error loading cached audios:", e);
-      }
-    };
-    checkCachedAudios();
-  }, [sandhis]);
 
-  const downloadAudio = async (sandhiId, track) => {
-    if (downloadingProgress[sandhiId] !== undefined) return;
-    setDownloadingProgress(prev => ({ ...prev, [sandhiId]: 0 }));
 
-    try {
-      const url = `./audio/${track.audioFile}`;
-      const absoluteUrl = new URL(url, window.location.origin).toString();
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Network response was not OK");
-
-      const contentLength = response.headers.get('content-length');
-      const total = contentLength ? parseInt(contentLength, 10) : 0;
-
-      if (!total) {
-        // Fallback if content-length is missing
-        const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-        await cache.put(absoluteUrl, response.clone());
-        const blob = await response.blob();
-        if (blobUrlsRef.current[sandhiId]) {
-          URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
-        }
-        blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
-        switchToDownloadedAudioSource(sandhiId, track);
-        setDownloadedAudios(prev => {
-          const next = new Set(prev);
-          next.add(sandhiId);
-          return next;
-        });
-        showToast("Audio downloaded successfully!");
-        return;
-      }
-
-      const reader = response.body.getReader();
-      let loaded = 0;
-      const chunks = [];
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        loaded += value.length;
-        const progress = Math.round((loaded / total) * 100);
-        setDownloadingProgress(prev => ({ ...prev, [sandhiId]: progress }));
-      }
-
-      const blob = new Blob(chunks);
-      const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-      const cacheResponse = new Response(blob, {
-        headers: {
-          'Content-Type': 'audio/mp4',
-          'Content-Length': blob.size.toString(),
-          'Accept-Ranges': 'bytes'
-        }
-      });
-      await cache.put(absoluteUrl, cacheResponse);
-
-      if (blobUrlsRef.current[sandhiId]) {
-        URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
-      }
-      blobUrlsRef.current[sandhiId] = URL.createObjectURL(blob);
-      switchToDownloadedAudioSource(sandhiId, track);
-
-      setDownloadedAudios(prev => {
-        const next = new Set(prev);
-        next.add(sandhiId);
-        return next;
-      });
-      showToast("Audio downloaded for offline play!");
-    } catch (e) {
-      console.error("Download failed:", e);
-      showToast("Download failed. Please try again.");
-    } finally {
-      setDownloadingProgress(prev => {
-        const next = { ...prev };
-        delete next[sandhiId];
-        return next;
-      });
-    }
-  };
-
-  const deleteDownloadedAudio = async (sandhiId, track) => {
-    try {
-      const url = `./audio/${track.audioFile}`;
-      const absoluteUrl = new URL(url, window.location.origin).toString();
-      const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-      const deleted = await cache.delete(absoluteUrl);
-      if (deleted) {
-        if (blobUrlsRef.current[sandhiId]) {
-          URL.revokeObjectURL(blobUrlsRef.current[sandhiId]);
-          delete blobUrlsRef.current[sandhiId];
-        }
-        setDownloadedAudios(prev => {
-          const next = new Set(prev);
-          next.delete(sandhiId);
-          return next;
-        });
-        showToast("Audio deleted from device.");
-        
-        // Reset audio if playing this deleted track
-        if (selectedSandhiId === sandhiId && audioRef.current) {
-          stopAndResetAudio();
-        }
-      }
-    } catch (e) {
-      console.error("Failed to delete audio:", e);
-    }
-  };
-
-  // Do not replace src for a seek: Android Chrome resets its media decoder to 0
-  // when load() is called during playback. Keep the requested position until
-  // metadata is available, then apply it to the existing media element.
-  const applyPendingSeek = (audio) => {
-    const request = pendingSeekRef.current;
-    if (!request || audio.readyState < HTMLMediaElement.HAVE_METADATA) return;
-
-    const duration = Number.isFinite(audio.duration) ? audio.duration : request.target;
-    const target = Math.max(0, Math.min(request.target, duration));
-    try {
-      request.attempts += 1;
-      audio.currentTime = target;
-    } catch (err) {
-      console.error('Seek failed:', err);
-    }
-  };
-
-  const requestSeek = (audio, targetTime) => {
-    if (Math.abs(audio.currentTime - targetTime) < 0.05) {
-      pendingSeekRef.current = null;
-      return;
-    }
-    pendingSeekRef.current = { target: targetTime, attempts: 0 };
-    applyPendingSeek(audio);
-  };
-
-  // Helper to initialize HTML5 Audio cleanly and avoid race conditions (especially on Android)
+  // No local audio files or offline caching support (YouTube-only streaming).
+  
   const initializeAudio = (track, targetTime = 0, autoPlay = true) => {
-    if (!audioRef.current) return;
-
-    const audio = audioRef.current;
-    audio.pause();
-
-    const blobUrl = blobUrlsRef.current[selectedSandhiId];
-    const source = blobUrl || `./audio/${track.audioFile}`;
-    audio.playbackRate = audioSpeed;
-    setAudioTime(targetTime);
-
-    // Reload only when selecting a different recording, never for a seek.
-    if (audioSourceRef.current !== source) {
-      audioSourceRef.current = source;
-      audio.src = source;
-      audio.load();
-    }
-    requestSeek(audio, targetTime);
-
-    if (autoPlay) {
-      audio.play()
-        .then(() => {
-          setIsAudioPlaying(true);
-        })
-        .catch(err => {
-          console.error('Audio play failed:', err);
-        });
+    const isYoutube = track && (track.youtubeId || track.youtubeUrl);
+    if (isYoutube) {
+      const videoId = getYoutubeId(track.youtubeId || track.youtubeUrl);
+      if (videoId) {
+        setAudioTime(targetTime);
+        ensureYoutubePlayer(videoId, autoPlay, targetTime);
+      }
     }
   };
   initializeAudioRef.current = initializeAudio;
 
-  // A completed download previously updated only the cache and the Blob URL map.
-  // The mounted player kept its old network src, so Android still had to seek the
-  // stream. Replace that active source immediately with the local Blob instead.
-  const switchToDownloadedAudioSource = (sandhiId, track) => {
-    const audio = audioRef.current;
-    if (
-      selectedSandhiId !== sandhiId ||
-      !audio ||
-      !audio.getAttribute('src') ||
-      !blobUrlsRef.current[sandhiId]
-    ) return;
-
-    const currentPosition = audio.currentTime;
-    const wasPlaying = !audio.paused && !audio.ended;
-    initializeAudio(track, currentPosition, wasPlaying);
-  };
-
   const handlePlayPause = () => {
     if (!selectedTrack) return;
 
-    if (!audioRef.current) {
-      // No audio yet — initialize from current position with fragment URL
-      initializeAudio(selectedTrack, audioTime, true);
-    } else {
-      if (isAudioPlaying) {
-        audioRef.current.pause();
-        setIsAudioPlaying(false);
-      } else {
-        const audio = audioRef.current;
-        if (!audio.getAttribute('src')) {
-          initializeAudio(selectedTrack, audioTime, true);
+    const isYoutube = selectedTrack && (selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+    if (isYoutube) {
+      if (youtubePlayerRef.current && typeof youtubePlayerRef.current.getPlayerState === 'function') {
+        const state = youtubePlayerRef.current.getPlayerState();
+        if (state === 1) { // playing
+          youtubePlayerRef.current.pauseVideo();
+          setIsAudioPlaying(false);
         } else {
-          requestSeek(audio, audioTime);
-          audio.play().then(() => setIsAudioPlaying(true)).catch(err => {
-            console.error('Audio play failed:', err);
-          });
+          youtubePlayerRef.current.playVideo();
+          setIsAudioPlaying(true);
         }
+      } else {
+        const videoId = getYoutubeId(selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+        ensureYoutubePlayer(videoId, true, audioTime);
       }
     }
   };
@@ -577,26 +502,38 @@ export default function App() {
     setAudioTime(targetTime);
     if (!selectedTrack) return;
 
-    if (audioRef.current && audioRef.current.getAttribute('src')) {
-      requestSeek(audioRef.current, targetTime);
-    } else {
-      initializeAudio(selectedTrack, targetTime, isAudioPlaying);
+    const isYoutube = selectedTrack && (selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+    if (isYoutube) {
+      if (youtubePlayerRef.current && typeof youtubePlayerRef.current.seekTo === 'function') {
+        youtubePlayerRef.current.seekTo(targetTime, true);
+      } else {
+        const videoId = getYoutubeId(selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+        ensureYoutubePlayer(videoId, isAudioPlaying, targetTime);
+      }
     }
   };
 
   const handleSpeedIncrease = () => {
     const nextSpeed = Math.min(2.0, parseFloat((audioSpeed + 0.1).toFixed(1)));
     setAudioSpeed(nextSpeed);
-    if (audioRef.current) {
-      audioRef.current.playbackRate = nextSpeed;
+
+    const isYoutube = selectedTrack && (selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+    if (isYoutube) {
+      if (youtubePlayerRef.current && typeof youtubePlayerRef.current.setPlaybackRate === 'function') {
+        youtubePlayerRef.current.setPlaybackRate(nextSpeed);
+      }
     }
   };
 
   const handleSpeedDecrease = () => {
     const nextSpeed = Math.max(0.5, parseFloat((audioSpeed - 0.1).toFixed(1)));
     setAudioSpeed(nextSpeed);
-    if (audioRef.current) {
-      audioRef.current.playbackRate = nextSpeed;
+
+    const isYoutube = selectedTrack && (selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+    if (isYoutube) {
+      if (youtubePlayerRef.current && typeof youtubePlayerRef.current.setPlaybackRate === 'function') {
+        youtubePlayerRef.current.setPlaybackRate(nextSpeed);
+      }
     }
   };
 
@@ -607,30 +544,26 @@ export default function App() {
     if (!stamp) return;
 
     const targetTime = stamp.start;
+    const isYoutube = selectedTrack && (selectedTrack.youtubeId || selectedTrack.youtubeUrl);
 
-    // Toggle pause if clicking the currently active shloka
-    if (audioRef.current && isAudioPlaying && activeShlokaLabel === label) {
-      audioRef.current.pause();
-      setIsAudioPlaying(false);
-      return;
-    }
+    if (isYoutube) {
+      if (isAudioPlaying && activeShlokaLabel === label) {
+        if (youtubePlayerRef.current && typeof youtubePlayerRef.current.pauseVideo === 'function') {
+          youtubePlayerRef.current.pauseVideo();
+        }
+        setIsAudioPlaying(false);
+        return;
+      }
 
-    if (audioRef.current && audioRef.current.getAttribute('src')) {
-      const audio = audioRef.current;
-      audio.playbackRate = audioSpeed;
       setAudioTime(targetTime);
-      requestSeek(audio, targetTime);
-
-      audio.play()
-        .then(() => {
-          setIsAudioPlaying(true);
-        })
-        .catch(err => {
-          console.error('Playback failed on shloka click:', err);
-        });
-    } else {
-      // No audio yet — initialize with fragment URL (still within user gesture chain)
-      initializeAudio(selectedTrack, targetTime, true);
+      if (youtubePlayerRef.current && typeof youtubePlayerRef.current.seekTo === 'function') {
+        youtubePlayerRef.current.seekTo(targetTime, true);
+        youtubePlayerRef.current.playVideo();
+        setIsAudioPlaying(true);
+      } else {
+        const videoId = getYoutubeId(selectedTrack.youtubeId || selectedTrack.youtubeUrl);
+        ensureYoutubePlayer(videoId, true, targetTime);
+      }
     }
   };
 
@@ -641,10 +574,7 @@ export default function App() {
     const wasPlaying = isAudioPlaying;
     const currentPosition = audioTime;
 
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-
+    const isYoutube = track && (track.youtubeId || track.youtubeUrl);
     setSelectedTrack(track);
 
     fetch(`./audio/${track.labelsFile}`)
@@ -657,7 +587,10 @@ export default function App() {
         setAudioTimestamps(parsed);
         setHasAudio(true);
 
-        initializeAudio(track, currentPosition, wasPlaying);
+        if (isYoutube) {
+          const videoId = getYoutubeId(track.youtubeId || track.youtubeUrl);
+          ensureYoutubePlayer(videoId, wasPlaying, currentPosition);
+        }
       })
       .catch((err) => {
         console.error('Failed to change audio track:', err);
@@ -674,12 +607,15 @@ export default function App() {
   };
 
   const stopAndResetAudio = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = '';
+    if (youtubePlayerRef.current && typeof youtubePlayerRef.current.stopVideo === 'function') {
+      try {
+        youtubePlayerRef.current.stopVideo();
+      } catch (e) {}
     }
-    audioSourceRef.current = '';
-    pendingSeekRef.current = null;
+    if (youtubePollerRef.current) {
+      clearInterval(youtubePollerRef.current);
+      youtubePollerRef.current = null;
+    }
     setIsAudioPlaying(false);
     setAudioTime(0);
     setAudioDuration(0);
@@ -708,12 +644,16 @@ export default function App() {
 
   // Auto-pause in Focus Mode when the current shloka finishes playing
   useEffect(() => {
-    if (viewMode === 'focus' && audioRef.current && isAudioPlaying && audioTimestamps.length > 0) {
+    if (viewMode === 'focus' && isAudioPlaying && audioTimestamps.length > 0) {
       const currentShloka = currentSandhiData.shlokas[focusShlokaIndex];
       if (currentShloka) {
         const stamp = audioTimestamps.find(t => t.label === currentShloka.id);
         if (stamp && audioTime >= stamp.end) {
-          audioRef.current.pause();
+          if (youtubePlayerRef.current && typeof youtubePlayerRef.current.pauseVideo === 'function') {
+            try {
+              youtubePlayerRef.current.pauseVideo();
+            } catch (e) {}
+          }
           setIsAudioPlaying(false);
         }
       }
@@ -722,8 +662,12 @@ export default function App() {
 
   // Reset/pause audio on navigating verses or leaving Focus Mode
   useEffect(() => {
-    if (viewMode === 'focus' && audioRef.current && isAudioPlayingRef.current) {
-      audioRef.current.pause();
+    if (viewMode === 'focus' && isAudioPlayingRef.current) {
+      if (youtubePlayerRef.current && typeof youtubePlayerRef.current.pauseVideo === 'function') {
+        try {
+          youtubePlayerRef.current.pauseVideo();
+        } catch (e) {}
+      }
       setIsAudioPlaying(false);
     }
   }, [focusShlokaIndex, viewMode]);
@@ -750,10 +694,14 @@ export default function App() {
 
   // Cleanup on unmount
   useEffect(() => {
-    const audio = audioRef.current;
     return () => {
-      if (audio) {
-        audio.pause();
+      if (youtubePlayerRef.current && typeof youtubePlayerRef.current.stopVideo === 'function') {
+        try {
+          youtubePlayerRef.current.stopVideo();
+        } catch (e) {}
+      }
+      if (youtubePollerRef.current) {
+        clearInterval(youtubePollerRef.current);
       }
     };
   }, []);
@@ -952,8 +900,10 @@ export default function App() {
       });
 
     // Check JSON configuration for audio availability
-    if (activeSandhi.audioTracks && activeSandhi.audioTracks.length > 0) {
-      const defaultTrack = activeSandhi.audioTracks[0];
+    const defaultTrack = activeSandhi.audioTracks && activeSandhi.audioTracks[0];
+    const hasTrackUrl = defaultTrack && (defaultTrack.youtubeId || defaultTrack.youtubeUrl);
+
+    if (activeSandhi.audioTracks && activeSandhi.audioTracks.length > 0 && hasTrackUrl) {
       setAvailableTracks(activeSandhi.audioTracks);
       setSelectedTrack(defaultTrack);
 
@@ -966,19 +916,7 @@ export default function App() {
           const parsed = parseLabels(text);
           setAudioTimestamps(parsed);
           setHasAudio(true);
-          // Pre-populate blob URL if audio is downloaded (makes seeking instant on Android)
-          if (!blobUrlsRef.current[activeSandhi.id]) {
-            try {
-              const cache = await caches.open(AUDIO_DOWNLOAD_CACHE);
-              const url = `./audio/${defaultTrack.audioFile}`;
-              const absoluteUrl = new URL(url, window.location.origin).toString();
-              const cached = await cache.match(absoluteUrl);
-              if (cached) {
-                const blob = await cached.blob();
-                blobUrlsRef.current[activeSandhi.id] = URL.createObjectURL(blob);
-              }
-            } catch {}
-          }
+
           // Auto-play immediately if the user selected this sandhi by clicking
           // (pendingAutoPlayRef carries the user gesture intent from the click handler)
           if (pendingAutoPlayRef.current) {
@@ -1478,7 +1416,6 @@ export default function App() {
             {/* Time progress bar row */}
             <div className="audio-time-container">
               <span className="audio-time-text">
-                {downloadedAudios.has(selectedSandhiId) && <span title="Offline playback active (cached)" style={{ marginRight: '4px', cursor: 'help' }}>💾</span>}
                 {formatTime(audioTime)}
               </span>
               <input 
@@ -1502,33 +1439,7 @@ export default function App() {
                 {isAudioPlaying ? '⏸️' : '▶️'}
               </button>
               
-              {selectedTrack && (
-                <div className="audio-download-container" style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '8px' }}>
-                  {downloadingProgress[selectedSandhiId] !== undefined ? (
-                    <span className="audio-download-progress" style={{ fontSize: '0.85rem', color: 'var(--gold)' }} title="Downloading...">
-                      ⏳ {downloadingProgress[selectedSandhiId]}%
-                    </span>
-                  ) : downloadedAudios.has(selectedSandhiId) ? (
-                    <button 
-                      className="audio-control-btn delete-download-btn"
-                      onClick={() => deleteDownloadedAudio(selectedSandhiId, selectedTrack)}
-                      title={t.deleteAudio}
-                      style={{ color: 'var(--red)', background: 'none', border: 'none', fontSize: '1.2rem', padding: '4px' }}
-                    >
-                      🗑️
-                    </button>
-                  ) : (
-                    <button 
-                      className="audio-control-btn download-btn"
-                      onClick={() => downloadAudio(selectedSandhiId, selectedTrack)}
-                      title={t.downloadAudio}
-                      style={{ color: 'var(--gold)', background: 'none', border: 'none', fontSize: '1.2rem', padding: '4px' }}
-                    >
-                      📥
-                    </button>
-                  )}
-                </div>
-              )}
+
               
               {availableTracks.length > 1 && (
                 <div className="audio-track-select-container">
@@ -1573,34 +1484,21 @@ export default function App() {
         </div>
       )}
 
-      {/* Hidden DOM Audio Element */}
-      <audio 
-        ref={audioRef}
-        preload="auto"
-        onTimeUpdate={(e) => setAudioTime(e.target.currentTime)}
-        onLoadedMetadata={(e) => {
-          setAudioDuration(e.target.duration);
-          applyPendingSeek(e.target);
+      {/* Hidden YouTube Player container (sends iframe to off-screen DOM, keeps audio functioning) */}
+      <div 
+        style={{ 
+          position: 'absolute', 
+          left: '-9999px', 
+          top: '-9999px', 
+          width: '1px', 
+          height: '1px', 
+          opacity: 0, 
+          overflow: 'hidden', 
+          pointerEvents: 'none' 
         }}
-        onCanPlay={(e) => applyPendingSeek(e.target)}
-        onSeeked={(e) => {
-          const request = pendingSeekRef.current;
-          if (!request) return;
-
-          // A few Android devices acknowledge seeked before the hardware decoder
-          // has landed on the requested sample. Retry a bounded number of times.
-          if (Math.abs(e.target.currentTime - request.target) > 0.25 && request.attempts < 3) {
-            window.setTimeout(() => applyPendingSeek(e.target), 50);
-          } else {
-            pendingSeekRef.current = null;
-          }
-        }}
-        onEnded={() => {
-          setIsAudioPlaying(false);
-          setActiveShlokaLabel(null);
-        }}
-        style={{ display: 'none' }}
-      />
+      >
+        <div id="youtube-player-element"></div>
+      </div>
 
       {/* Toast popup */}
       {toastMessage && (

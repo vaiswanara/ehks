@@ -1,5 +1,4 @@
 const CACHE_NAME = 'hks-cache-v3.1';
-const AUDIO_DOWNLOAD_CACHE = 'hks-audio-downloads-v1';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -30,7 +29,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME && key !== AUDIO_DOWNLOAD_CACHE) {
+          if (key !== CACHE_NAME) {
             console.log('[Service Worker] Removing old cache:', key);
             return caches.delete(key);
           }
@@ -44,21 +43,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   // Only handle GET requests from the same origin
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
-    return;
-  }
-
-  // Intercept and serve cached audio files with proper HTTP 206 Range requests
-  // so Android Chrome can seek offline audio files natively.
-  if (event.request.url.includes('/audio/')) {
-    event.respondWith(
-      caches.open(AUDIO_DOWNLOAD_CACHE).then(async (cache) => {
-        const cachedResponse = await cache.match(event.request.url);
-        if (cachedResponse) {
-          return serveRangeRequest(event.request, cachedResponse);
-        }
-        return fetch(event.request);
-      })
-    );
     return;
   }
 
@@ -104,34 +88,3 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
-
-// Helper to serve HTTP 206 Partial Content responses from cached blobs.
-// This is required for Chrome on Android to enable seeking in offline files.
-function serveRangeRequest(request, cachedResponse) {
-  const rangeHeader = request.headers.get('range');
-  if (!rangeHeader) return Promise.resolve(cachedResponse);
-
-  return cachedResponse.blob().then((blob) => {
-    const bytes = /^bytes=(\d+)-(\d+)?$/.exec(rangeHeader);
-    if (!bytes) return cachedResponse;
-
-    const start = parseInt(bytes[1], 10);
-    const end = bytes[2] ? parseInt(bytes[2], 10) : blob.size - 1;
-
-    const slicedBlob = blob.slice(start, end + 1);
-    
-    // Copy the original headers to a new mutable Headers object
-    const headers = new Headers(cachedResponse.headers);
-    headers.set('Content-Range', `bytes ${start}-${end}/${blob.size}`);
-    headers.set('Content-Length', slicedBlob.size.toString());
-    headers.set('Accept-Ranges', 'bytes');
-
-    const slicedResponse = new Response(slicedBlob, {
-      status: 206,
-      statusText: 'Partial Content',
-      headers: headers
-    });
-
-    return slicedResponse;
-  });
-}
