@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Shloka Timestamp Labeler - e-HKS Utility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0f1015;
+      --bg-card: #181922;
+      --gold: #d4af37;
+      --gold-hover: #f3cf5a;
+      --text: #f0f2f5;
+      --text-muted: #8c90a6;
+      --border: #2c2e3d;
+      --green: #2ecc71;
+      --red: #e74c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      flex-grow: 1;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Left side layout */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .url-input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"], input[type="number"] {
+      background: #0f1015;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--gold);
+    }
+
+    .url-input-group input[type="text"] {
+      flex-grow: 1;
+    }
+
+    button {
+      background: var(--gold);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: var(--gold-hover);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: #2a2c3a;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: #36394c;
+    }
+
+    button.danger {
+      background: var(--red);
+      color: white;
+    }
+
+    button.danger:hover {
+      background: #ff5e4d;
+    }
+
+    button.success {
+      background: var(--green);
+      color: white;
+    }
+
+    button.success:hover {
+      background: #2ebd7f;
+    }
+
+    /* Video player container */
+    .player-container {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 Aspect Ratio */
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    #youtube-iframe-player {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Controller Panel */
+    .controls-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .time-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f1015;
+      padding: 0.8rem 1.2rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .time-display {
+      font-family: monospace;
+      font-size: 1.1rem;
+      color: var(--gold);
+    }
+
+    .playback-speed {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .playback-speed select {
+      background: #0f1015;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    /* Hotkey labels */
+    .hotkey-tip {
+      font-size: 0.75rem;
+      background: #2a2c3a;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      border: 1px solid var(--border);
+    }
+
+    .labeling-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .action-panel-btn {
+      height: 70px;
+      font-size: 1.1rem;
+      flex-direction: column;
+      border-radius: 12px;
+    }
+
+    .fine-tune-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .fine-tune-row button {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    /* Right column: Timestamps Table */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      max-height: calc(100vh - 120px);
+    }
+
+    .table-container {
+      flex-grow: 1;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f1015;
+      min-height: 250px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #181922;
+      color: var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    tr:hover {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .row-actions button {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .export-import-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      margin-top: auto;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Instruction Modal/Panel */
+    .instructions-card {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .instructions-card ul {
+      margin-left: 1.2rem;
+      margin-top: 6px;
+    }
+
+    .instructions-card li {
+      margin-bottom: 4px;
+    }
+
+    .shortcut-legend {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      margin-top: 10px;
+      background: #0f1015;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .shortcut-key {
+      font-weight: bold;
+      color: var(--gold);
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>
+      e-HKS YouTube Shloka Timestamp Labeler
+      <span class="badge">Developer Tool</span>
+    </h1>
+    <div>
+      <span style="color: var(--text-muted); font-size: 0.9rem;">Sandhi JSON Generator</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Player and Live Controls -->
+    <div class="left-column">
+      
+      <!-- YouTube Video Loader Card -->
+      <div class="card">
+        <div class="card-title">Load Video</div>
+        <div class="url-input-group">
+          <input type="text" id="youtube-url" placeholder="Paste YouTube Link or Video ID (e.g. afdKYRm0ipY)" value="afdKYRm0ipY">
+          <button id="load-btn" onclick="loadYoutubeVideo()">Load Video</button>
+        </div>
+      </div>
+
+      <!-- Player Frame -->
+      <div class="card" style="padding: 1rem;">
+        <div class="player-container">
+          <div id="youtube-iframe-player"></div>
+        </div>
+      </div>
+
+      <!-- Live Marking Controller Card -->
+      <div class="card">
+        <div class="card-title">
+          Live Controller
+          <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);" id="current-shloka-lbl">Current: Shloka 1</span>
+        </div>
+        
+        <div class="controls-wrapper">
+          <!-- Time Status Row -->
+          <div class="time-status-row">
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Video Time</span>
+              <span class="time-display" id="time-display">0:00.00 / 0:00</span>
+            </div>
+            
+            <div class="playback-speed">
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Speed:</span>
+              <select id="speed-select" onchange="changePlaybackSpeed()">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1.0" selected>1.0x (Normal)</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2.0">2.0x</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Major Action buttons -->
+          <div class="labeling-actions">
+            <!-- Mark Start Button -->
+            <button class="action-panel-btn success" id="mark-start-btn" onclick="markStart()">
+              <span id="mark-start-text">Mark START (S)</span>
+              <span id="start-time-lbl" style="font-size: 0.8rem; font-weight: normal; opacity: 0.8;">--:--.--</span>
+            </button>
+            
+            <!-- Mark End Button -->
+            <button class="action-panel-btn danger" id="mark-end-btn" onclick="markEnd()" disabled>
+              <span id="mark-end-text">Mark END (E)</span>
+              <span id="end-time-lbl" style="font-size: 0.8rem; font-weight: normal; opacity: 0.8;">--:--.--</span>
+            </button>
+          </div>
+
+          <!-- Fine Tuning controls -->
+          <div class="fine-tune-row">
+            <button class="secondary" onclick="seekRelative(-5)">-5s</button>
+            <button class="secondary" onclick="seekRelative(-2)">-2s</button>
+            <button class="secondary" onclick="seekRelative(-0.5)">-0.5s</button>
+            <button class="secondary" id="play-pause-btn" onclick="togglePlayPause()">Play / Pause (Space)</button>
+            <button class="secondary" onclick="seekRelative(0.5)">+0.5s</button>
+            <button class="secondary" onclick="seekRelative(2)">+2s</button>
+            <button class="secondary" onclick="seekRelative(5)">+5s</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Labeled Timestamps list -->
+    <div class="right-column">
+      
+      <div class="card" style="display: flex; flex-direction: column; height: 100%;">
+        <div class="card-title">
+          Timestamps List
+          <span class="badge" style="background: rgba(46, 204, 113, 0.15); border-color: var(--green); color: var(--green);" id="count-badge">0 Labeled</span>
+        </div>
+
+        <!-- Timestamps table container -->
+        <div class="table-container">
+          <table id="timestamps-table">
+            <thead>
+              <tr>
+                <th style="width: 15%;">Shloka</th>
+                <th style="width: 25%;">Start Time</th>
+                <th style="width: 25%;">End Time</th>
+                <th style="width: 20%;">Duration</th>
+                <th style="width: 15%;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="timestamps-body">
+              <!-- Dynamically populated rows -->
+              <tr id="empty-row">
+                <td colspan="5" style="text-align: center; color: var(--text-muted); font-style: italic;">
+                  No shlokas labeled yet. Load a video and click "Mark Start".
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Export/Import and Sandhi ID Config -->
+        <div class="export-import-panel">
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); min-width: 70px;">Sandhi No:</span>
+            <input type="number" id="sandhi-id-input" value="1" min="1" max="33" style="width: 70px; padding: 4px 8px; text-align: center;">
+          </div>
+          
+          <div style="display: flex; gap: 10px; width: 100%;">
+            <button class="success" style="flex: 1;" onclick="exportToJson()">Download JSON</button>
+            
+            <div class="file-input-wrapper" style="flex: 1;">
+              <button class="secondary" style="width: 100%;">Import JSON</button>
+              <input type="file" id="import-json-file" accept=".json" onchange="importJson(event)">
+            </div>
+          </div>
+          
+          <button class="danger" style="width: 100%; font-size: 0.8rem; padding: 4px 8px;" onclick="clearAllTimestamps()">Clear All List</button>
+        </div>
+      </div>
+
+      <!-- Quick Shortcuts Instruction panel -->
+      <div class="card instructions-card">
+        <div class="card-title">Keyboard Shortcuts</div>
+        <div class="shortcut-legend">
+          <div class="shortcut-key">[Space]</div>
+          <div>Play / Pause Video</div>
+          
+          <div class="shortcut-key">[S]</div>
+          <div>Mark Start Time of current shloka</div>
+          
+          <div class="shortcut-key">[E]</div>
+          <div>Mark End Time (adds shloka to list)</div>
+          
+          <div class="shortcut-key">[Arrow Left] / [Right]</div>
+          <div>Rewind / Fast Forward 2 seconds</div>
+          
+          <div class="shortcut-key">[ [ ] / [ ] ]</div>
+          <div>Micro-Rewind / Micro-Forward 0.5 seconds</div>
+        </div>
+        <div style="margin-top: 10px; color: var(--text-muted);">
+          <strong>Note:</strong> Make sure you clicked inside the page (not inside the YouTube video frame) for keyboard shortcuts to function.
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    let player = null;
+    let poller = null;
+    let timestamps = []; // Array of { slokam_number, start_time_seconds, end_time_seconds }
+    
+    // Live labeling state variables
+    let currentShloka = 1;
+    let tempStart = null;
+
+    // Standard Youtube IFrame Loader API callback
+    function onYouTubeIframeAPIReady() {
+      // API Loaded, load initial video
+      initPlayer("OaqF3_g0_uE");
+    }
+
+    function initPlayer(videoId) {
+      player = new YT.Player('youtube-iframe-player', {
+        videoId: videoId,
+        playerVars: {
+          playsinline: 1,
+          controls: 1,
+          rel: 0
+        },
+        events: {
+          'onReady': onPlayerReady,
+          'onStateChange': onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady(event) {
+      // Start time tracking loop
+      startPoller();
+    }
+
+    function onPlayerStateChange(event) {
+      const playPauseBtn = document.getElementById("play-pause-btn");
+      if (event.data === YT.PlayerState.PLAYING) {
+        playPauseBtn.innerText = "Pause (Space)";
+        startPoller();
+      } else {
+        playPauseBtn.innerText = "Play (Space)";
+        stopPoller();
+      }
+    }
+
+    // Load custom video ID or parse URL
+    function loadYoutubeVideo() {
+      const urlInput = document.getElementById("youtube-url").value.trim();
+      const videoId = getYoutubeId(urlInput);
+      
+      if (!videoId) {
+        alert("Please enter a valid YouTube Video ID or URL.");
+        return;
+      }
+      
+      if (player && typeof player.loadVideoById === 'function') {
+        player.loadVideoById(videoId);
+        resetLabelerState();
+      }
+    }
+
+    function getYoutubeId(urlOrId) {
+      if (!urlOrId) return null;
+      urlOrId = urlOrId.trim();
+      
+      // If it's already an 11-char ID
+      if (/^[a-zA-Z0-9_-]{11}$/.test(urlOrId)) {
+        return urlOrId;
+      }
+      
+      // Match various YouTube URL patterns
+      try {
+        const regExp = /^.*(?:youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&\?]*).*/;
+        const match = urlOrId.match(regExp);
+        if (match && match[1] && match[1].length === 11) {
+          return match[1];
+        }
+        
+        // URL API fallback
+        const url = new URL(urlOrId);
+        if (url.hostname.includes('youtube.com')) {
+          if (url.pathname.includes('/shorts/')) {
+            return url.pathname.split('/shorts/')[1].substring(0, 11);
+          }
+          return url.searchParams.get('v');
+        } else if (url.hostname.includes('youtu.be')) {
+          return url.pathname.substring(1, 12);
+        }
+      } catch (e) {
+        console.error("Error parsing YouTube ID:", e);
+      }
+      
+      return null;
+    }
+
+    // Time Polling logic
+    function startPoller() {
+      stopPoller();
+      poller = setInterval(() => {
+        if (player && typeof player.getCurrentTime === 'function') {
+          const curTime = player.getCurrentTime();
+          const duration = player.getDuration() || 0;
+          
+          document.getElementById("time-display").innerText = 
+            `${formatSeconds(curTime)} / ${formatSeconds(duration)}`;
+        }
+      }, 100);
+    }
+
+    function stopPoller() {
+      if (poller) {
+        clearInterval(poller);
+        poller = null;
+      }
+    }
+
+    // Labeling operations
+    function markStart() {
+      if (!player || typeof player.getCurrentTime !== 'function') return;
+      
+      tempStart = player.getCurrentTime();
+      
+      // Update UI labels
+      document.getElementById("start-time-lbl").innerText = formatSeconds(tempStart);
+      document.getElementById("mark-end-btn").disabled = false;
+      document.getElementById("mark-start-text").innerText = "Change START";
+    }
+
+    function markEnd() {
+      if (tempStart === null || !player || typeof player.getCurrentTime !== 'function') return;
+      
+      const tempEnd = player.getCurrentTime();
+      
+      if (tempEnd <= tempStart) {
+        alert("End time must be greater than start time.");
+        return;
+      }
+
+      // Add to timestamps array
+      timestamps.push({
+        slokam_number: currentShloka,
+        start_time_seconds: parseFloat(tempStart.toFixed(3)),
+        end_time_seconds: parseFloat(tempEnd.toFixed(3))
+      });
+
+      // Advance to next shloka
+      currentShloka += 1;
+      tempStart = null;
+
+      // Update UI
+      resetLabelsUI();
+      renderTable();
+    }
+
+    function resetLabelsUI() {
+      document.getElementById("start-time-lbl").innerText = "--:--.--";
+      document.getElementById("end-time-lbl").innerText = "--:--.--";
+      document.getElementById("mark-end-btn").disabled = true;
+      document.getElementById("mark-start-text").innerText = "Mark START (S)";
+      document.getElementById("current-shloka-lbl").innerText = `Current: Shloka ${currentShloka}`;
+    }
+
+    function resetLabelerState() {
+      timestamps = [];
+      currentShloka = 1;
+      tempStart = null;
+      resetLabelsUI();
+      renderTable();
+    }
+
+    function clearAllTimestamps() {
+      if (confirm("Are you sure you want to clear the entire list?")) {
+        resetLabelerState();
+      }
+    }
+
+    // Table rendering
+    function renderTable() {
+      const tbody = document.getElementById("timestamps-body");
+      tbody.innerHTML = "";
+
+      // Sort timestamps by shloka number just in case
+      timestamps.sort((a, b) => a.slokam_number - b.slokam_number);
+
+      if (timestamps.length === 0) {
+        tbody.innerHTML = `
+          <tr id="empty-row">
+            <td colspan="5" style="text-align: center; color: var(--text-muted); font-style: italic;">
+              No shlokas labeled yet. Load a video and click "Mark Start".
+            </td>
+          </tr>`;
+        document.getElementById("count-badge").innerText = "0 Labeled";
+        return;
+      }
+
+      document.getElementById("count-badge").innerText = `${timestamps.length} Labeled`;
+
+      timestamps.forEach((stamp, index) => {
+        const duration = stamp.end_time_seconds - stamp.start_time_seconds;
+        
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>Shloka ${stamp.slokam_number}</strong></td>
+          <td>
+            <input type="number" step="0.01" value="${stamp.start_time_seconds}" 
+              onchange="updateTimestampValue(${index}, 'start', this.value)" 
+              style="width: 90px; background: #222; border: 1px solid var(--border); color: #fff; padding: 2px 4px; border-radius: 4px; font-family: monospace;">
+          </td>
+          <td>
+            <input type="number" step="0.01" value="${stamp.end_time_seconds}" 
+              onchange="updateTimestampValue(${index}, 'end', this.value)" 
+              style="width: 90px; background: #222; border: 1px solid var(--border); color: #fff; padding: 2px 4px; border-radius: 4px; font-family: monospace;">
+          </td>
+          <td style="font-family: monospace;">${duration.toFixed(2)}s</td>
+          <td class="row-actions">
+            <button class="secondary" onclick="playInterval(${stamp.start_time_seconds}, ${stamp.end_time_seconds})">▶️ Play</button>
+            <button class="danger" onclick="deleteRow(${index})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateTimestampValue(index, field, value) {
+      const val = parseFloat(value);
+      if (isNaN(val)) return;
+
+      if (field === 'start') {
+        timestamps[index].start_time_seconds = val;
+      } else {
+        timestamps[index].end_time_seconds = val;
+      }
+      renderTable();
+    }
+
+    function playInterval(start, end) {
+      if (!player) return;
+      player.seekTo(start, true);
+      player.playVideo();
+      
+      // Stop playback at end time
+      const checkEnd = setInterval(() => {
+        if (player && typeof player.getCurrentTime === 'function') {
+          if (player.getCurrentTime() >= end) {
+            player.pauseVideo();
+            clearInterval(checkEnd);
+          }
+        }
+      }, 100);
+    }
+
+    function deleteRow(index) {
+      timestamps.splice(index, 1);
+      
+      // Auto-realign shloka numbers to keep them continuous
+      timestamps.forEach((stamp, i) => {
+        stamp.slokam_number = i + 1;
+      });
+      
+      currentShloka = timestamps.length + 1;
+      resetLabelsUI();
+      renderTable();
+    }
+
+    // Time formatting utility
+    function formatSeconds(secs) {
+      if (isNaN(secs)) return "0:00.00";
+      const minutes = Math.floor(secs / 60);
+      const seconds = Math.floor(secs % 60);
+      const milliseconds = Math.floor((secs % 1) * 100);
+      return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}.${milliseconds < 10 ? '0' : ''}${milliseconds}`;
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (event) => {
+      // Ignore shortcuts if focusing an input box
+      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') {
+        return;
+      }
+
+      switch (event.key.toLowerCase()) {
+        case ' ': // Spacebar
+          event.preventDefault();
+          togglePlayPause();
+          break;
+        case 's': // Mark Start
+          event.preventDefault();
+          markStart();
+          break;
+        case 'e': // Mark End
+          event.preventDefault();
+          markEnd();
+          break;
+        case 'arrowleft': // Rewind 2s
+          event.preventDefault();
+          seekRelative(-2);
+          break;
+        case 'arrowright': // Forward 2s
+          event.preventDefault();
+          seekRelative(2);
+          break;
+        case '[': // Micro Rewind 0.5s
+          event.preventDefault();
+          seekRelative(-0.5);
+          break;
+        case ']': // Micro Forward 0.5s
+          event.preventDefault();
+          seekRelative(0.5);
+          break;
+      }
+    });
+
+    // File Operations
+    function exportToJson() {
+      if (timestamps.length === 0) {
+        alert("Please label some shlokas before downloading.");
+        return;
+      }
+
+      const sandhiId = document.getElementById("sandhi-id-input").value;
+      const filename = `${sandhiId}.json`;
+      
+      const outputData = {
+        slokam_timestamps: timestamps.sort((a, b) => a.slokam_number - b.slokam_number)
+      };
+
+      const blob = new Blob([JSON.stringify(outputData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Extract filename for Sandhi ID suggestion
+      const name = file.name;
+      const match = name.match(/^(\d+)/);
+      if (match) {
+        document.getElementById("sandhi-id-input").value = match[1];
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && Array.isArray(data.slokam_timestamps)) {
+            timestamps = data.slokam_timestamps.map(item => ({
+              slokam_number: parseInt(item.slokam_number, 10),
+              start_time_seconds: parseFloat(item.start_time_seconds),
+              end_time_seconds: parseFloat(item.end_time_seconds)
+            }));
+            
+            // Realign current shloka counter
+            timestamps.sort((a, b) => a.slokam_number - b.slokam_number);
+            currentShloka = timestamps.length + 1;
+            
+            resetLabelsUI();
+            renderTable();
+            alert(`Imported ${timestamps.length} shloka labels successfully!`);
+          } else {
+            alert("Invalid JSON schema. Make sure it contains 'slokam_timestamps' array.");
+          }
+        } catch (err) {
+          alert("Error parsing JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
