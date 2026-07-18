@@ -58,8 +58,8 @@ export default function SettingsModal({
       te: 'Language changed: Telugu',
       de: 'Language changed: Devanagari',
       ta: 'Language changed: Tamil',
-      tu: 'Language changed: Tulu',
-      hi: 'Language changed: Hindi'
+      ml: 'Language changed: Malayalam',
+      en: 'Language changed: English'
     };
     if (showToast) showToast(msg[lang]);
   };
@@ -114,16 +114,16 @@ export default function SettingsModal({
                 தமிழ்
               </button>
               <button 
-                className={`btn-control ${language === 'tu' ? 'active' : ''}`}
-                onClick={() => handleLangChange('tu')}
+                className={`btn-control ${language === 'ml' ? 'active' : ''}`}
+                onClick={() => handleLangChange('ml')}
               >
-                ತುಳು
+                മലയാളം
               </button>
               <button 
-                className={`btn-control ${language === 'hi' ? 'active' : ''}`}
-                onClick={() => handleLangChange('hi')}
+                className={`btn-control ${language === 'en' ? 'active' : ''}`}
+                onClick={() => handleLangChange('en')}
               >
-                हिन्दी
+                English
               </button>
             </div>
           </div>

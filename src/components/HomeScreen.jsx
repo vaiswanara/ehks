@@ -59,16 +59,16 @@ export default function HomeScreen({
             தமிழ்
           </button>
           <button
-            className={`btn-control lang-opt-btn ${language === 'tu' ? 'active' : ''}`}
-            onClick={() => setLanguage('tu')}
+            className={`btn-control lang-opt-btn ${language === 'ml' ? 'active' : ''}`}
+            onClick={() => setLanguage('ml')}
           >
-            ತುಳು
+            മലയാളം
           </button>
           <button
-            className={`btn-control lang-opt-btn ${language === 'hi' ? 'active' : ''}`}
-            onClick={() => setLanguage('hi')}
+            className={`btn-control lang-opt-btn ${language === 'en' ? 'active' : ''}`}
+            onClick={() => setLanguage('en')}
           >
-            हिन्दी
+            English
           </button>
         </div>
       </div>
