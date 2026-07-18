@@ -602,6 +602,8 @@
       if (event.data === YT.PlayerState.PLAYING) {
         playPauseBtn.innerText = "Pause (Space)";
         startPoller();
+        // Re-apply speed when starting playback (prevents YouTube auto-reset to 1.0x)
+        changePlaybackSpeed();
       } else {
         playPauseBtn.innerText = "Play (Space)";
         stopPoller();
@@ -616,6 +618,21 @@
         player.pauseVideo();
       } else {
         player.playVideo();
+      }
+    }
+
+    function seekRelative(seconds) {
+      if (!player || typeof player.getCurrentTime !== 'function' || typeof player.seekTo !== 'function') return;
+      const curTime = player.getCurrentTime();
+      player.seekTo(curTime + seconds, true);
+    }
+
+    function changePlaybackSpeed() {
+      if (!player || typeof player.setPlaybackRate !== 'function') return;
+      const speedSelect = document.getElementById("speed-select");
+      if (speedSelect) {
+        const speed = parseFloat(speedSelect.value);
+        player.setPlaybackRate(speed);
       }
     }
 
