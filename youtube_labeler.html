@@ -608,6 +608,17 @@
       }
     }
 
+    function togglePlayPause() {
+      if (!player || typeof player.getPlayerState !== 'function') return;
+      
+      const state = player.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    }
+
     // Load custom video ID or parse URL
     function loadYoutubeVideo() {
       const urlInput = document.getElementById("youtube-url").value.trim();
