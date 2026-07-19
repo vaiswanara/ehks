@@ -107,6 +107,7 @@ export default function SettingsModal({
               >
                 देवनागरी
               </button>
+              {/*
               <button 
                 className={`btn-control ${language === 'ta' ? 'active' : ''}`}
                 onClick={() => handleLangChange('ta')}
@@ -125,6 +126,7 @@ export default function SettingsModal({
               >
                 English
               </button>
+              */}
             </div>
           </div>
           

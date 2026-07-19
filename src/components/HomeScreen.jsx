@@ -52,6 +52,7 @@ export default function HomeScreen({
           >
             देवनागरी
           </button>
+          {/*
           <button
             className={`btn-control lang-opt-btn ${language === 'ta' ? 'active' : ''}`}
             onClick={() => setLanguage('ta')}
@@ -70,6 +71,7 @@ export default function HomeScreen({
           >
             English
           </button>
+          */}
         </div>
       </div>
 

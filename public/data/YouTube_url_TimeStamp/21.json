@@ -1,0 +1,223 @@
+{
+    "audio_filename": "21.mp3",
+    "total_duration_seconds": 943.57,
+    "total_slokams_detected": 35,
+    "slokam_timestamps": [
+        {
+            "slokam_number": 1,
+            "start_time_seconds": 36.48,
+            "end_time_seconds": 58.81,
+            "duration_seconds": 22.33
+        },
+        {
+            "slokam_number": 2,
+            "start_time_seconds": 61.83,
+            "end_time_seconds": 84.0,
+            "duration_seconds": 22.17
+        },
+        {
+            "slokam_number": 3,
+            "start_time_seconds": 87.14,
+            "end_time_seconds": 109.15,
+            "duration_seconds": 22.01
+        },
+        {
+            "slokam_number": 4,
+            "start_time_seconds": 112.39,
+            "end_time_seconds": 134.33,
+            "duration_seconds": 21.95
+        },
+        {
+            "slokam_number": 5,
+            "start_time_seconds": 137.76,
+            "end_time_seconds": 159.9,
+            "duration_seconds": 22.14
+        },
+        {
+            "slokam_number": 6,
+            "start_time_seconds": 163.04,
+            "end_time_seconds": 185.09,
+            "duration_seconds": 22.04
+        },
+        {
+            "slokam_number": 7,
+            "start_time_seconds": 188.39,
+            "end_time_seconds": 210.43,
+            "duration_seconds": 22.04
+        },
+        {
+            "slokam_number": 8,
+            "start_time_seconds": 213.73,
+            "end_time_seconds": 235.84,
+            "duration_seconds": 22.11
+        },
+        {
+            "slokam_number": 9,
+            "start_time_seconds": 239.04,
+            "end_time_seconds": 261.18,
+            "duration_seconds": 22.14
+        },
+        {
+            "slokam_number": 10,
+            "start_time_seconds": 264.32,
+            "end_time_seconds": 286.53,
+            "duration_seconds": 22.2
+        },
+        {
+            "slokam_number": 11,
+            "start_time_seconds": 289.6,
+            "end_time_seconds": 311.9,
+            "duration_seconds": 22.3
+        },
+        {
+            "slokam_number": 12,
+            "start_time_seconds": 314.88,
+            "end_time_seconds": 336.89,
+            "duration_seconds": 22.01
+        },
+        {
+            "slokam_number": 13,
+            "start_time_seconds": 340.26,
+            "end_time_seconds": 362.53,
+            "duration_seconds": 22.27
+        },
+        {
+            "slokam_number": 14,
+            "start_time_seconds": 365.6,
+            "end_time_seconds": 387.77,
+            "duration_seconds": 22.17
+        },
+        {
+            "slokam_number": 15,
+            "start_time_seconds": 390.85,
+            "end_time_seconds": 413.05,
+            "duration_seconds": 22.2
+        },
+        {
+            "slokam_number": 16,
+            "start_time_seconds": 416.23,
+            "end_time_seconds": 438.17,
+            "duration_seconds": 21.95
+        },
+        {
+            "slokam_number": 17,
+            "start_time_seconds": 441.57,
+            "end_time_seconds": 463.17,
+            "duration_seconds": 21.6
+        },
+        {
+            "slokam_number": 18,
+            "start_time_seconds": 466.85,
+            "end_time_seconds": 488.89,
+            "duration_seconds": 22.04
+        },
+        {
+            "slokam_number": 19,
+            "start_time_seconds": 492.13,
+            "end_time_seconds": 514.08,
+            "duration_seconds": 21.95
+        },
+        {
+            "slokam_number": 20,
+            "start_time_seconds": 517.47,
+            "end_time_seconds": 539.65,
+            "duration_seconds": 22.17
+        },
+        {
+            "slokam_number": 21,
+            "start_time_seconds": 542.79,
+            "end_time_seconds": 564.16,
+            "duration_seconds": 21.37
+        },
+        {
+            "slokam_number": 22,
+            "start_time_seconds": 568.07,
+            "end_time_seconds": 590.3,
+            "duration_seconds": 22.24
+        },
+        {
+            "slokam_number": 23,
+            "start_time_seconds": 593.38,
+            "end_time_seconds": 615.07,
+            "duration_seconds": 21.69
+        },
+        {
+            "slokam_number": 24,
+            "start_time_seconds": 618.63,
+            "end_time_seconds": 640.77,
+            "duration_seconds": 22.14
+        },
+        {
+            "slokam_number": 25,
+            "start_time_seconds": 644.03,
+            "end_time_seconds": 666.33,
+            "duration_seconds": 22.3
+        },
+        {
+            "slokam_number": 26,
+            "start_time_seconds": 669.31,
+            "end_time_seconds": 691.04,
+            "duration_seconds": 21.72
+        },
+        {
+            "slokam_number": 27,
+            "start_time_seconds": 694.63,
+            "end_time_seconds": 716.89,
+            "duration_seconds": 22.27
+        },
+        {
+            "slokam_number": 28,
+            "start_time_seconds": 719.91,
+            "end_time_seconds": 742.05,
+            "duration_seconds": 22.14
+        },
+        {
+            "slokam_number": 29,
+            "start_time_seconds": 745.25,
+            "end_time_seconds": 767.52,
+            "duration_seconds": 22.27
+        },
+        {
+            "slokam_number": 30,
+            "start_time_seconds": 770.59,
+            "end_time_seconds": 792.09,
+            "duration_seconds": 21.5
+        },
+        {
+            "slokam_number": 31,
+            "start_time_seconds": 795.84,
+            "end_time_seconds": 818.08,
+            "duration_seconds": 22.24
+        },
+        {
+            "slokam_number": 32,
+            "start_time_seconds": 821.19,
+            "end_time_seconds": 843.26,
+            "duration_seconds": 22.08
+        },
+        {
+            "slokam_number": 33,
+            "start_time_seconds": 846.4,
+            "end_time_seconds": 868.54,
+            "duration_seconds": 22.14
+        },
+        {
+            "slokam_number": 34,
+            "start_time_seconds": 871.81,
+            "end_time_seconds": 894.05,
+            "duration_seconds": 22.24
+        },
+        {
+            "slokam_number": 35,
+            "start_time_seconds": 897.15,
+            "end_time_seconds": 919.39,
+            "duration_seconds": 22.24
+        },
+        {
+            "slokam_number": 36,
+            "start_time_seconds": 922.51,
+            "end_time_seconds": 935.69,
+            "duration_seconds": 13.18
+        }
+    ]
+}

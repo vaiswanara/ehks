@@ -7,6 +7,31 @@ import BookmarksView from './components/BookmarksView';
 import SettingsModal from './components/SettingsModal';
 import HomeScreen from './components/HomeScreen';
 
+const parseUnicodeInt = (str) => {
+  const digitMap = {
+    // Kannada
+    '೦': '0', '೧': '1', '೨': '2', '೩': '3', '೪': '4', '೫': '5', '೬': '6', '೭': '7', '೮': '8', '೯': '9',
+    // Devanagari
+    '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
+    // Telugu
+    '౦': '0', '౧': '1', '౨': '2', '౩': '3', '౪': '4', '౫': '5', '౬': '6', '౭': '7', '౮': '8', '౯': '9',
+    // Malayalam
+    '൦': '0', '൧': '1', '൨': '2', '൩': '3', '൪': '4', '൫': '5', '൬': '6', '൭': '7', '൮': '8', '൯': '9',
+    // Tamil
+    '௦': '0', '௧': '1', '௨': '2', '௩': '3', '௪': '4', '௫': '5', '௬': '6', '௭': '7', '௮': '8', '௯': '9'
+  };
+  let result = '';
+  for (let i = 0; i < str.length; i++) {
+    const char = str[i];
+    if (digitMap[char] !== undefined) {
+      result += digitMap[char];
+    } else if (char >= '0' && char <= '9') {
+      result += char;
+    }
+  }
+  return parseInt(result, 10);
+};
+
 const parseMarkdown = (markdownText) => {
   if (!markdownText) return { preface: [], shlokas: [] };
   
@@ -21,8 +46,8 @@ const parseMarkdown = (markdownText) => {
   const preface = [];
   const shlokas = [];
   
-  // Regex to detect if a block is a shloka (ends with ||number||)
-  const shlokaNumRegex = /\|\|\d+\|\|\s*$/;
+  // Regex to detect if a block is a shloka (ends with ||number||) supporting standard and regional digits
+  const shlokaNumRegex = /\|\|\s*([\d\u0CE6-\u0CEF\u0966-\u096F\u0C66-\u0C6F\u0D66-\u0D6F\u0BE6-\u0BEF\s]+)\s*\|\|\s*$/;
   
   let startIndex = 0;
   // If the first block is not a numbered shloka, treat it as a preface
@@ -39,13 +64,16 @@ const parseMarkdown = (markdownText) => {
     
     // Extract shloka number from the last line (e.g. ||1||)
     const lastLine = lines[lines.length - 1];
-    const match = lastLine.match(/\|\|(\d+)\|\|\s*$/);
+    const match = lastLine.match(shlokaNumRegex);
     
     let shlokaId = shlokas.length + 1;
     if (match) {
-      shlokaId = parseInt(match[1], 10);
-      // Remove the ||N|| suffix from the line text
-      lines[lines.length - 1] = lastLine.replace(/\|\|\d+\|\|\s*$/, '').trim();
+      const parsedId = parseUnicodeInt(match[1]);
+      if (!isNaN(parsedId)) {
+        shlokaId = parsedId;
+      }
+      // Note: We DO NOT remove the ||N|| suffix from the line text anymore,
+      // so it remains in the verse text and is displayed in the UI.
     }
     
     shlokas.push({
@@ -1188,7 +1216,7 @@ export default function App() {
               language={language}
               setLanguage={setLanguage}
               version={appVersion}
-              gitBuild={__GIT_BUILD__}
+              gitBuild={typeof __GIT_BUILD__ !== 'undefined' ? __GIT_BUILD__ : 'local'}
               onStartClick={() => {
                 setShowHKS(true);
                 setShowHome(false);

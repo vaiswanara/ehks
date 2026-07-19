@@ -4,10 +4,16 @@
     "total_slokams_detected": 29,
     "slokam_timestamps": [
         {
+            "slokam_number": 0,
+            "start_time_seconds": 0.00,
+            "end_time_seconds": 19.00,
+            "duration_seconds": 19.00
+        },
+        {
             "slokam_number": 1,
-            "start_time_seconds": 4.23,
+            "start_time_seconds": 19.23,
             "end_time_seconds": 41.95,
-            "duration_seconds": 37.72
+            "duration_seconds": 22.72
         },
         {
             "slokam_number": 2,
