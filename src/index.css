@@ -1928,3 +1928,18 @@ body {
     transform: scale(0.95);
   }
 }
+
+/* Section Title / Header formatting for Sandhis */
+.shloka-section-header {
+  color: #e53935 !important; /* Bold Red Color */
+  font-weight: 700 !important;
+  font-size: 1.15em !important;
+  margin-top: 0.8rem;
+  margin-bottom: 0.4rem;
+  line-height: 1.4;
+  letter-spacing: 0.02rem;
+}
+
+[data-theme="dark"] .shloka-section-header {
+  color: #ff5252 !important; /* Bright Red for Dark Theme */
+}

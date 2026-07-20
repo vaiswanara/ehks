@@ -1,43 +1,35 @@
 {
-    "audio_filename": "27.mp3",
-    "total_duration_seconds": 108.89,
-    "total_slokams_detected": 5,
+    "youtube_id": "ki-9LV7CFUg",
     "slokam_timestamps": [
         {
             "slokam_number": 1,
-            "start_time_seconds": 9.16,
-            "end_time_seconds": 27.21,
-            "duration_seconds": 18.05
+            "start_time_seconds": 23.299,
+            "end_time_seconds": 43.834
         },
         {
             "slokam_number": 2,
-            "start_time_seconds": 27.21,
-            "end_time_seconds": 45.22,
-            "duration_seconds": 18.01
+            "start_time_seconds": 44.059,
+            "end_time_seconds": 65.391
         },
         {
             "slokam_number": 3,
-            "start_time_seconds": 45.22,
-            "end_time_seconds": 63.13,
-            "duration_seconds": 17.91
+            "start_time_seconds": 65.72,
+            "end_time_seconds": 86.809
         },
         {
             "slokam_number": 4,
-            "start_time_seconds": 63.13,
-            "end_time_seconds": 81.13,
-            "duration_seconds": 18.00
+            "start_time_seconds": 87.06,
+            "end_time_seconds": 108.586
         },
         {
             "slokam_number": 5,
-            "start_time_seconds": 81.13,
-            "end_time_seconds": 99.50,
-            "duration_seconds": 18.37
+            "start_time_seconds": 108.84,
+            "end_time_seconds": 129.775
         },
         {
             "slokam_number": 6,
-            "start_time_seconds": 99.50,
-            "end_time_seconds": 108.89,
-            "duration_seconds": 9.39
+            "start_time_seconds": 130.06,
+            "end_time_seconds": 145.287
         }
     ]
 }

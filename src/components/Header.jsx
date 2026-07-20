@@ -118,6 +118,15 @@ export default function Header({
           </>
         )}
 
+        {/* Home button (visible on desktop view, hidden on mobile via CSS) */}
+        <button 
+          className={`btn-control header-home-btn ${showHome ? 'active' : ''}`} 
+          onClick={() => { setShowHome(true); setShowBookmarks(false); setShowHKS(false); }}
+          title={t.home || 'Home'}
+        >
+          🏠 <span className="header-action-label">{t.home || 'Home'}</span>
+        </button>
+
         {/* Settings button */}
         <button 
           className="btn-control" 

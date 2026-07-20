@@ -1,4 +1,5 @@
 import React from 'react';
+import { isTitleHeaderLine } from '../utils/headerHelper';
 
 export default function ShlokaCard({
   shloka,
@@ -66,11 +67,14 @@ export default function ShlokaCard({
         className={`shloka-lines ${onPlay ? 'clickable-audio-shloka' : ''}`}
         onClick={onPlay ? () => onPlay(shloka.id) : undefined}
       >
-        {shloka.lines.map((line, idx) => (
-          <div key={idx} className="shloka-line">
-            {line}
-          </div>
-        ))}
+        {shloka.lines.map((line, idx) => {
+          const isHeader = isTitleHeaderLine(line);
+          return (
+            <div key={idx} className={`shloka-line ${isHeader ? 'shloka-section-header' : ''}`}>
+              {line}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

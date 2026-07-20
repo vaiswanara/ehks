@@ -6,6 +6,7 @@ import SearchModal from './components/SearchModal';
 import BookmarksView from './components/BookmarksView';
 import SettingsModal from './components/SettingsModal';
 import HomeScreen from './components/HomeScreen';
+import { isTitleHeaderLine } from './utils/headerHelper';
 
 const parseUnicodeInt = (str) => {
   const digitMap = {
@@ -35,19 +36,19 @@ const parseUnicodeInt = (str) => {
 const parseMarkdown = (markdownText) => {
   if (!markdownText) return { preface: [], shlokas: [] };
   
-  // Normalize line endings
-  const cleanText = markdownText.replace(/\r\n/g, '\n').trim();
+  // Normalize line endings and non-breaking spaces
+  const cleanText = markdownText.replace(/\u00a0/g, ' ').replace(/\r\n/g, '\n').trim();
   
-  // Split by double newlines to separate preface and shlokas
-  const blocks = cleanText.split(/\n\n+/);
+  // Split by double newlines or whitespace-only lines to separate preface and shlokas
+  const blocks = cleanText.split(/\n\s*\n+/);
   
   if (blocks.length === 0) return { preface: [], shlokas: [] };
   
   const preface = [];
   const shlokas = [];
   
-  // Regex to detect if a block is a shloka (ends with ||number||) supporting standard and regional digits
-  const shlokaNumRegex = /\|\|\s*([\d\u0CE6-\u0CEF\u0966-\u096F\u0C66-\u0C6F\u0D66-\u0D6F\u0BE6-\u0BEF\s]+)\s*\|\|\s*$/;
+  // Regex to detect if a block is a shloka (ends with ||number|| or ||1-1||) supporting standard and regional digits
+  const shlokaNumRegex = /\|\|\s*([\d\u0CE6-\u0CEF\u0966-\u096F\u0C66-\u0C6F\u0D66-\u0D6F\u0BE6-\u0BEF\s\-\–]+)\s*\|*\s*$/;
   
   let startIndex = 0;
   // If the first block is not a numbered shloka, treat it as a preface
@@ -62,22 +63,8 @@ const parseMarkdown = (markdownText) => {
     
     const lines = block.split('\n').map(line => line.trim());
     
-    // Extract shloka number from the last line (e.g. ||1||)
-    const lastLine = lines[lines.length - 1];
-    const match = lastLine.match(shlokaNumRegex);
-    
-    let shlokaId = shlokas.length + 1;
-    if (match) {
-      const parsedId = parseUnicodeInt(match[1]);
-      if (!isNaN(parsedId)) {
-        shlokaId = parsedId;
-      }
-      // Note: We DO NOT remove the ||N|| suffix from the line text anymore,
-      // so it remains in the verse text and is displayed in the UI.
-    }
-    
     shlokas.push({
-      id: shlokaId,
+      id: shlokas.length + 1,
       lines: lines.filter(line => line.length > 0)
     });
   }
@@ -114,7 +101,8 @@ const uiTranslations = {
     selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_KN || 'ಸಂಧಿ'}ಯನ್ನು ಆಯ್ಕೆಮಾಡಿ`,
     downloadAudio: 'ಆಡಿಯೋ ಡೌನ್‌ಲೋಡ್',
     deleteAudio: 'ಡೌನ್‌ಲೋಡ್ ತೆಗೆದುಹಾಕಿ',
-    downloading: 'ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ'
+    downloading: 'ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ',
+    home: 'ಹೋಮ್'
   },
   te: {
     appTitle: import.meta.env.VITE_APP_TITLE_TE || 'హరి కథామృతసార',
@@ -144,7 +132,8 @@ const uiTranslations = {
     selectSandhi: `${import.meta.env.VITE_APP_CHAPTER_SINGLE_TE || 'సంధి'} ఎంచుకోండి`,
     downloadAudio: 'ఆడియో డౌన్‌లోడ్',
     deleteAudio: 'డౌన్‌లోడ్ తీసివేయి',
-    downloading: 'డౌన్‌లోడ్ అవుతోంది'
+    downloading: 'డౌన్‌లోడ్ అవుతోంది',
+    home: 'హోమ్'
   },
   en: {
     appTitle: import.meta.env.VITE_APP_TITLE_EN || 'Hari Kathaamruta Saara',
@@ -174,7 +163,8 @@ const uiTranslations = {
     selectSandhi: `Select ${import.meta.env.VITE_APP_CHAPTER_SINGLE_EN || 'Sandhi'}`,
     downloadAudio: 'Download Audio',
     deleteAudio: 'Remove Download',
-    downloading: 'Downloading'
+    downloading: 'Downloading',
+    home: 'Home'
   },
   ta: {
     appTitle: import.meta.env.VITE_APP_TITLE_TA || 'ஹரிகதாம்ருதசார',
@@ -204,7 +194,8 @@ const uiTranslations = {
     selectSandhi: `சந்தியைத் தேர்ந்தெடுக்கவும்`,
     downloadAudio: 'ஆடியோ பதிவிறக்கம்',
     deleteAudio: 'பதிவிறக்கத்தை நீக்கு',
-    downloading: 'பதிவிறக்கம் செய்யப்படுகிறது'
+    downloading: 'பதிவிறக்கம் செய்யப்படுகிறது',
+    home: 'ஹோம்'
   },
   ml: {
     appTitle: import.meta.env.VITE_APP_TITLE_ML || 'ഹരി കഥാമൃതസാര',
@@ -234,7 +225,8 @@ const uiTranslations = {
     selectSandhi: `സന്ധി തിരഞ്ഞെടുക്കുക`,
     downloadAudio: 'ഓഡിയോ ഡൗൺലോഡ്',
     deleteAudio: 'ഡൗൺലോഡ് നീക്കംചെയ്യുക',
-    downloading: 'ഡൗൺലോഡ് ചെയ്യുന്നു'
+    downloading: 'ഡൗൺലോഡ് ചെയ്യുന്നു',
+    home: 'ഹോം'
   }
 };
 
@@ -1204,6 +1196,8 @@ export default function App() {
           t={t}
           showHome={showHome}
           setShowHome={setShowHome}
+          showHKS={showHKS}
+          setShowHKS={setShowHKS}
           isInstalled={isInstalled}
           updateAvailable={updateAvailable}
           onInstallClick={() => setShowInstallModal(true)}
@@ -1284,9 +1278,12 @@ export default function App() {
                 <div className={`preface-no-card shloka-active-block ${activeShlokaLabel === 0 ? 'active-highlight' : ''}`} data-label="0">
                   <div className="preface-label-badge">{t.preface}</div>
                   <div className="shloka-lines clickable-audio-shloka" onClick={() => handleShlokaClick(0)}>
-                    {currentSandhiData.preface.map((line, idx) => (
-                      <div key={idx} className="shloka-line">{line}</div>
-                    ))}
+                    {currentSandhiData.preface.map((line, idx) => {
+                      const isHeader = isTitleHeaderLine(line);
+                      return (
+                        <div key={idx} className={`shloka-line ${isHeader ? 'shloka-section-header' : ''}`}>{line}</div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -1312,10 +1309,11 @@ export default function App() {
                           <div className="shloka-lines clickable-audio-shloka" onClick={() => handleShlokaClick(shloka.id)}>
                             {shloka.lines.map((line, lIdx) => {
                               const isLastLine = lIdx === shloka.lines.length - 1;
+                              const isHeader = isTitleHeaderLine(line);
                               return (
-                                <div key={lIdx} className="shloka-line">
+                                <div key={lIdx} className={`shloka-line ${isHeader ? 'shloka-section-header' : ''}`}>
                                   {line}
-                                  {isLastLine && (
+                                  {isLastLine && !isHeader && (
                                     <button 
                                       className={`shloka-inline-favorite-btn ${isBookmarked ? 'bookmarked' : ''}`}
                                       onClick={(e) => {
