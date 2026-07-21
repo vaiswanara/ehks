@@ -5,7 +5,8 @@ export default function HomeScreen({
   setLanguage,
   onStartClick,
   version,
-  gitBuild
+  gitBuild,
+  openPrivacyModal
 }) {
   return (
     <div className="home-screen-container" style={{ paddingTop: '0.5rem' }}>
@@ -96,6 +97,21 @@ export default function HomeScreen({
             {version && <div>Version {version}</div>}
             {gitBuild && <div>git build: {gitBuild}</div>}
           </div>
+        )}
+        {openPrivacyModal && (
+          <button
+            className="btn-control"
+            onClick={openPrivacyModal}
+            style={{
+              fontSize: '0.72rem',
+              padding: '0.2rem 0.6rem',
+              marginTop: '0.4rem',
+              opacity: 0.8,
+              borderRadius: '12px'
+            }}
+          >
+            🛡️ Privacy & Audio Disclaimer
+          </button>
         )}
       </div>
     </div>

@@ -43,7 +43,8 @@ export default function SettingsModal({
   setLanguage,
   viewMode,
   setViewMode,
-  showToast
+  showToast,
+  openPrivacyModal
 }) {
   if (!isOpen) return null;
 
@@ -167,6 +168,31 @@ export default function SettingsModal({
               </button>
             </div>
           </div>
+
+          {/* Privacy Policy / Audio Disclaimer button option */}
+          {openPrivacyModal && (
+            <div className="settings-option-group" style={{ marginBottom: 0, borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+              <button 
+                className="btn-control"
+                onClick={() => {
+                  onClose();
+                  openPrivacyModal();
+                }}
+                style={{
+                  width: '100%',
+                  padding: '0.6rem 1rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  fontWeight: 600,
+                  fontSize: '0.88rem'
+                }}
+              >
+                🛡️ Privacy & Audio Disclaimer
+              </button>
+            </div>
+          )}
           
         </div>
       </div>

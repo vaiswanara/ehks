@@ -5,6 +5,7 @@ import ShlokaCard from './components/ShlokaCard';
 import SearchModal from './components/SearchModal';
 import BookmarksView from './components/BookmarksView';
 import SettingsModal from './components/SettingsModal';
+import PrivacyModal from './components/PrivacyModal';
 import HomeScreen from './components/HomeScreen';
 import { isTitleHeaderLine } from './utils/headerHelper';
 
@@ -271,6 +272,7 @@ export default function App() {
   );
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [appVersion, setAppVersion] = useState('v3.1');
 
   
@@ -1211,6 +1213,7 @@ export default function App() {
               setLanguage={setLanguage}
               version={appVersion}
               gitBuild={typeof __GIT_BUILD__ !== 'undefined' ? __GIT_BUILD__ : 'local'}
+              openPrivacyModal={() => setPrivacyOpen(true)}
               onStartClick={() => {
                 setShowHKS(true);
                 setShowHome(false);
@@ -1402,6 +1405,14 @@ export default function App() {
         viewMode={viewMode}
         setViewMode={setViewMode}
         showToast={showToast}
+        openPrivacyModal={() => setPrivacyOpen(true)}
+      />
+
+      {/* Privacy & Audio Content Disclaimer Modal */}
+      <PrivacyModal
+        isOpen={privacyOpen}
+        onClose={() => setPrivacyOpen(false)}
+        language={language}
       />
 
       {/* PWA Install Instructions Modal */}

@@ -259,6 +259,13 @@
       color: var(--gold);
     }
 
+    .time-seconds-display {
+      font-family: monospace;
+      font-size: 0.95rem;
+      color: #64b5f6;
+      font-weight: 500;
+    }
+
     .playback-speed {
       display: flex;
       align-items: center;
@@ -465,9 +472,10 @@
         <div class="controls-wrapper">
           <!-- Time Status Row -->
           <div class="time-status-row">
-            <div>
-              <span style="font-size: 0.75rem; color: var(--text-muted); display: inline-block; margin-right: 6px;">Video Time:</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: inline-block; margin-right: 2px;">Video Time:</span>
               <span class="time-display" id="time-display">0:00.00 / 0:00</span>
+              <span class="time-seconds-display" id="time-seconds-display">(0.000s / 0.000s)</span>
             </div>
 
             <div class="playback-speed">
@@ -479,6 +487,7 @@
                 <option value="1.0" selected>1.0x (Normal)</option>
                 <option value="1.25">1.25x</option>
                 <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
                 <option value="2.0">2.0x</option>
               </select>
             </div>
@@ -659,6 +668,7 @@
       if (!player || typeof player.getCurrentTime !== 'function' || typeof player.seekTo !== 'function') return;
       const curTime = player.getCurrentTime();
       player.seekTo(curTime + seconds, true);
+      setTimeout(updateTimeDisplay, 50);
     }
 
     function changePlaybackSpeed() {
@@ -722,16 +732,25 @@
     }
 
     // Time Polling logic
+    function updateTimeDisplay() {
+      if (player && typeof player.getCurrentTime === 'function') {
+        const curTime = player.getCurrentTime() || 0;
+        const duration = (typeof player.getDuration === 'function' ? player.getDuration() : 0) || 0;
+
+        document.getElementById("time-display").innerText =
+          `${formatSeconds(curTime)} / ${formatSeconds(duration)}`;
+
+        const secDisplay = document.getElementById("time-seconds-display");
+        if (secDisplay) {
+          secDisplay.innerText = `(${curTime.toFixed(3)}s / ${duration.toFixed(3)}s)`;
+        }
+      }
+    }
+
     function startPoller() {
       stopPoller();
       poller = setInterval(() => {
-        if (player && typeof player.getCurrentTime === 'function') {
-          const curTime = player.getCurrentTime();
-          const duration = player.getDuration() || 0;
-
-          document.getElementById("time-display").innerText =
-            `${formatSeconds(curTime)} / ${formatSeconds(duration)}`;
-        }
+        updateTimeDisplay();
       }, 100);
     }
 
@@ -749,7 +768,7 @@
       tempStart = player.getCurrentTime();
 
       // Update UI labels
-      document.getElementById("start-time-lbl").innerText = formatSeconds(tempStart);
+      document.getElementById("start-time-lbl").innerText = `${formatSeconds(tempStart)} (${tempStart.toFixed(3)}s)`;
       document.getElementById("mark-end-btn").disabled = false;
       document.getElementById("mark-start-text").innerText = "Change START";
     }
@@ -777,7 +796,7 @@
 
       // Update UI
       resetLabelsUI();
-      renderTable();
+      renderTable(true);
     }
 
     function resetLabelsUI() {
@@ -803,7 +822,7 @@
     }
 
     // Table rendering
-    function renderTable() {
+    function renderTable(shouldScrollToBottom = false) {
       const tbody = document.getElementById("timestamps-body");
       tbody.innerHTML = "";
 
@@ -848,12 +867,14 @@
         tbody.appendChild(tr);
       });
 
-      // Auto-scroll table container to bottom to show the latest added timestamp details
-      const tableContainer = document.querySelector(".table-container");
-      if (tableContainer) {
-        setTimeout(() => {
-          tableContainer.scrollTo({ top: tableContainer.scrollHeight, behavior: 'smooth' });
-        }, 50);
+      // Auto-scroll table container to bottom only when a new timestamp is added
+      if (shouldScrollToBottom) {
+        const tableContainer = document.querySelector(".table-container");
+        if (tableContainer) {
+          setTimeout(() => {
+            tableContainer.scrollTo({ top: tableContainer.scrollHeight, behavior: 'smooth' });
+          }, 50);
+        }
       }
     }
 
