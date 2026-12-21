@@ -14,10 +14,11 @@ export default function HomeScreen({
       <div className="home-branding" style={{ gap: '0.6rem' }}>
         <div className="home-logo-wrapper" style={{ marginTop: '0.2rem' }}>
           <img 
-            src="./icons/icon-192.png" 
+            src="./icons/icon.svg" 
             alt={`${import.meta.env.VITE_APP_SHORT_TITLE_PREFIX || 'e'}-${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'} Logo`} 
             className="home-logo" 
-            style={{ width: '110px', height: '110px' }}
+            style={{ width: '96px', height: '96px' }}
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './icons/icon-192.png'; }}
           />
         </div>
         <h1 className="home-app-title" style={{ fontSize: '2.4rem' }}>

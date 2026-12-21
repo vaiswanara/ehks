@@ -22,12 +22,19 @@ export default function Sidebar({
     <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
       {/* Sidebar Header with Localized Title */}
       <div className="sidebar-header">
-        <img src="./icons/icon-192.png" alt={`${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'} Logo`} className="logo-icon" />
+        <img
+          src="./icons/icon.svg"
+          alt={`${import.meta.env.VITE_APP_SHORT_TITLE || 'HKS'} Logo`}
+          className="logo-icon"
+          width="46"
+          height="46"
+          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './icons/icon-192.png'; }}
+        />
         <div className="app-title-container">
           <h1 style={{ fontFamily: language === 'en' ? 'var(--font-en)' : 'var(--font-kn)' }}>
             {t.appTitle || 'ಹರಿಕಥಾಮೃತಸಾರ'}
           </h1>
-          <span>a DIGITAL COMPANION</span>
+          <span className="app-subtitle">a Digital Companion</span>
         </div>
       </div>
       

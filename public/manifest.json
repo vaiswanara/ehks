@@ -3,6 +3,12 @@
   "name": "Hari Kathaamruta Saara",
   "icons": [
     {
+      "src": "icons/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
       "src": "icons/icon-192.png",
       "type": "image/png",
       "sizes": "192x192",

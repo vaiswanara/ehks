@@ -1765,7 +1765,7 @@ export default function App() {
       {showSplash && (
         <div className={`splash-overlay ${fadeSplash ? 'fade-out' : ''}`}>
           <div className="splash-logo-container">
-            <img src="./icons/splash-icon-512.png" alt="HKS Logo" className="splash-logo" />
+            <img src="./icons/icon.svg" alt="HKS Logo" className="splash-logo" width="140" height="140" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './icons/splash-icon-512.png'; }} />
           </div>
           <div className="splash-title">
             HARI KATHAAMRUTHA SAARA
