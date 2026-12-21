@@ -58,16 +58,28 @@ const parseMarkdown = (markdownText) => {
     startIndex = 1;
   }
   
+  let pendingHeadings = [];
   for (let i = startIndex; i < blocks.length; i++) {
     const block = blocks[i].trim();
     if (!block) continue;
-    
-    const lines = block.split('\n').map(line => line.trim());
-    
+
+    const lines = block.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+
+    // Standalone section headings (e.g. Sandhi 34) belong to the next
+    // padhya; do not count them as padhyas themselves.
+    if (lines.length > 0 && lines.every(line => isTitleHeaderLine(line))) {
+      pendingHeadings.push(...lines);
+      continue;
+    }
+
     shlokas.push({
       id: shlokas.length + 1,
-      lines: lines.filter(line => line.length > 0)
+      lines: [...pendingHeadings, ...lines]
     });
+    pendingHeadings = [];
+  }
+  if (pendingHeadings.length > 0 && shlokas.length > 0) {
+    shlokas[shlokas.length - 1].lines.push(...pendingHeadings);
   }
   
   return { preface, shlokas };
@@ -165,7 +177,8 @@ const uiTranslations = {
     downloadAudio: 'Download Audio',
     deleteAudio: 'Remove Download',
     downloading: 'Downloading',
-    home: 'Home'
+    home: 'Home',
+    noAudio: 'Audio is not available for this sandhi.'
   },
   ta: {
     appTitle: import.meta.env.VITE_APP_TITLE_TA || 'ஹரிகதாம்ருதசார',
@@ -239,6 +252,23 @@ const SCALE_LEVELS = {
   5: 1.6
 };
 
+// URL navigation: ?sandhi=1&verse=5 (verse opens Focus mode),
+// ?view=sandhis for the grid, ?view=bookmarks, no params for Home.
+const readUrlState = () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const sandhi = parseInt(params.get('sandhi'), 10);
+    const verse = parseInt(params.get('verse'), 10);
+    return {
+      sandhiId: Number.isInteger(sandhi) && sandhi >= 1 && sandhi <= 34 ? sandhi : null,
+      verse: Number.isInteger(verse) && verse >= 1 ? verse : null,
+      view: params.get('view')
+    };
+  } catch (e) {
+    return { sandhiId: null, verse: null, view: null };
+  }
+};
+
 export default function App() {
   const prefix = import.meta.env.VITE_APP_SHORT_TITLE_PREFIX !== undefined ? import.meta.env.VITE_APP_SHORT_TITLE_PREFIX : 'e';
   const shortTitle = import.meta.env.VITE_APP_SHORT_TITLE || 'HKS';
@@ -252,20 +282,20 @@ export default function App() {
   
   // Data States
   const [sandhis, setSandhis] = useState([]);
-  const [selectedSandhiId, setSelectedSandhiId] = useState(1);
+  const [selectedSandhiId, setSelectedSandhiId] = useState(() => readUrlState().sandhiId || 1);
   const [currentSandhiData, setCurrentSandhiData] = useState({ preface: [], shlokas: [] });
   const [loading, setLoading] = useState(true);
   const [errorLoadingSandhi, setErrorLoadingSandhi] = useState(false);
   
   // UI States
-  const [viewMode, setViewMode] = useState('scroll'); // 'scroll' or 'focus'
-  const [focusShlokaIndex, setFocusShlokaIndex] = useState(0);
+  const [viewMode, setViewMode] = useState(() => (readUrlState().verse ? 'focus' : 'scroll')); // 'scroll' or 'focus'
+  const [focusShlokaIndex, setFocusShlokaIndex] = useState(() => Math.max(0, (readUrlState().verse || 1) - 1));
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [showBookmarks, setShowBookmarks] = useState(false);
+  const [showBookmarks, setShowBookmarks] = useState(() => readUrlState().view === 'bookmarks');
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [showHome, setShowHome] = useState(true);
-  const [showHKS, setShowHKS] = useState(false);
+  const [showHome, setShowHome] = useState(() => { const u = readUrlState(); return !u.sandhiId && u.view !== 'sandhis' && u.view !== 'bookmarks'; });
+  const [showHKS, setShowHKS] = useState(() => readUrlState().view === 'sandhis');
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(
     () => window.matchMedia('(display-mode: standalone)').matches
@@ -308,7 +338,7 @@ export default function App() {
   };
 
   // Splash Screen States
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(() => { try { return !sessionStorage.getItem('has_splash_seen'); } catch (e) { return true; } });
   const [fadeSplash, setFadeSplash] = useState(false);
   
   // Bookmarks state (saved shlokas)
@@ -340,6 +370,12 @@ export default function App() {
 
   const youtubePlayerRef = useRef(null);
   const youtubePollerRef = useRef(null);
+  const focusShlokaIndexRef = useRef(focusShlokaIndex);
+  focusShlokaIndexRef.current = focusShlokaIndex;
+  const lastLoadedSandhiRef = useRef(null);
+  const urlRouteRef = useRef(null);
+  const popstateRef = useRef(false);
+  const desiredFocusIndexRef = useRef(readUrlState().verse ? readUrlState().verse - 1 : null);
 
   // Load YouTube IFrame Player API dynamically
   useEffect(() => {
@@ -801,13 +837,14 @@ export default function App() {
 
   // Handle Splash Screen Transition
   useEffect(() => {
+    try { sessionStorage.setItem('has_splash_seen', '1'); } catch (e) {}
     const fadeTimer = setTimeout(() => {
       setFadeSplash(true);
-    }, 3000); // Display splash screen for exactly 3 seconds
-    
+    }, 1000); // Brief splash, first load of the session only
+
     const removeTimer = setTimeout(() => {
       setShowSplash(false);
-    }, 3600); // Wait for the 600ms CSS fade-out transition to complete
+    }, 1400); // Wait for the CSS fade-out transition to complete
     
     return () => {
       clearTimeout(fadeTimer);
@@ -903,6 +940,84 @@ export default function App() {
     }
   };
 
+  // Keep the URL in sync so Back, Refresh and shared links work.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    let routeKey;
+    if (showHome) {
+      routeKey = 'home';
+    } else if (showHKS) {
+      params.set('view', 'sandhis');
+      routeKey = 'sandhis';
+    } else if (showBookmarks) {
+      params.set('view', 'bookmarks');
+      routeKey = 'bookmarks';
+    } else {
+      params.set('sandhi', String(selectedSandhiId));
+      if (viewMode === 'focus') params.set('verse', String(focusShlokaIndex + 1));
+      routeKey = `sandhi-${selectedSandhiId}`;
+    }
+    const query = params.toString();
+    const url = `${window.location.pathname}${query ? `?${query}` : ''}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (urlRouteRef.current === null) {
+      // First render: normalize the URL without adding a history entry.
+      urlRouteRef.current = routeKey;
+      if (url !== current) window.history.replaceState(null, '', url);
+      return;
+    }
+    if (popstateRef.current) {
+      popstateRef.current = false;
+      urlRouteRef.current = routeKey;
+      return;
+    }
+    if (url === current) {
+      urlRouteRef.current = routeKey;
+      return;
+    }
+    if (routeKey !== urlRouteRef.current) {
+      window.history.pushState(null, '', url);
+    } else {
+      // Verse / view-mode change within the same sandhi: replace.
+      window.history.replaceState(null, '', url);
+    }
+    urlRouteRef.current = routeKey;
+  }, [showHome, showHKS, showBookmarks, selectedSandhiId, viewMode, focusShlokaIndex]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const u = readUrlState();
+      popstateRef.current = true;
+      if (u.sandhiId) {
+        setSelectedSandhiId(u.sandhiId);
+        setShowHome(false);
+        setShowHKS(false);
+        setShowBookmarks(false);
+        if (u.verse) {
+          desiredFocusIndexRef.current = Math.max(0, u.verse - 1);
+          setFocusShlokaIndex(Math.max(0, u.verse - 1));
+          setViewMode('focus');
+        } else {
+          setViewMode('scroll');
+        }
+      } else if (u.view === 'sandhis') {
+        setShowHKS(true);
+        setShowHome(false);
+        setShowBookmarks(false);
+      } else if (u.view === 'bookmarks') {
+        setShowBookmarks(true);
+        setShowHome(false);
+        setShowHKS(false);
+      } else {
+        setShowHome(true);
+        setShowHKS(false);
+        setShowBookmarks(false);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   // Fetch Sandhi List on Mount
   useEffect(() => {
     fetch('./data/sandhis.json')
@@ -953,9 +1068,19 @@ export default function App() {
     
     const activeSandhi = sandhis.find(s => s.id === selectedSandhiId);
     if (!activeSandhi) return;
-    
-    // Reset audio state immediately to prevent layout flashes
-    stopAndResetAudio();
+
+    // Changing only the script/language for the same sandhi must not
+    // reset the verse or the audio position.
+    const languageOnlyChange =
+      lastLoadedSandhiRef.current !== null &&
+      lastLoadedSandhiRef.current.sandhiId === selectedSandhiId &&
+      lastLoadedSandhiRef.current.language !== language;
+    const preservedFocusIndex = focusShlokaIndexRef.current;
+
+    if (!languageOnlyChange) {
+      // Reset audio state immediately to prevent layout flashes
+      stopAndResetAudio();
+    }
     
     setLoading(true);
     setErrorLoadingSandhi(false);
@@ -971,7 +1096,15 @@ export default function App() {
       .then(text => {
         const parsed = parseMarkdown(text);
         setCurrentSandhiData(parsed);
-        setFocusShlokaIndex(0); // Reset index for focus mode
+        const desiredIndex = desiredFocusIndexRef.current;
+        desiredFocusIndexRef.current = null;
+        setFocusShlokaIndex(
+          Math.min(
+            desiredIndex !== null ? desiredIndex : (languageOnlyChange ? preservedFocusIndex : 0),
+            Math.max(0, parsed.shlokas.length - 1)
+          )
+        );
+        lastLoadedSandhiRef.current = { sandhiId: selectedSandhiId, language };
         setLoading(false);
       })
       .catch(err => {
@@ -980,6 +1113,8 @@ export default function App() {
         setErrorLoadingSandhi(true);
         setLoading(false);
       });
+
+    if (languageOnlyChange) return; // audio track/timestamps are language-independent
 
     // Check JSON configuration for audio availability
     const defaultTrack = activeSandhi.audioTracks && activeSandhi.audioTracks[0];
@@ -1079,7 +1214,7 @@ export default function App() {
       navigator.share({
         title: `${sandhiTitle} - Shloka ${shloka.id}`,
         text: shareText,
-        url: window.location.origin
+        url: `${window.location.origin}${window.location.pathname}?sandhi=${targetSandhiId}&verse=${shloka.id}`
       })
       .catch(() => {});
     } else {
@@ -1276,6 +1411,12 @@ export default function App() {
                   {activeSandhi ? `${activeSandhi.id}. ${activeSandhi.titles[language] || activeSandhi.titles['kn']}` : ''}
                 </h2>
               </div>
+
+              {activeSandhi && !(activeSandhi.audioTracks && activeSandhi.audioTracks.length > 0) && (
+                <div className="no-audio-notice" role="note" style={{ textAlign: 'center', padding: '0.75rem 1rem', marginBottom: '1rem', opacity: 0.85 }}>
+                  🔊 {t.noAudio || 'Audio is not available for this sandhi.'}
+                </div>
+              )}
 
               {currentSandhiData.preface.length > 0 && (viewMode !== 'focus' || focusShlokaIndex === 0) && (
                 <div className={`preface-no-card shloka-active-block ${activeShlokaLabel === 0 ? 'active-highlight' : ''}`} data-label="0">
