@@ -62,10 +62,11 @@ body {
 
 /* Sidebar Styling */
 .sidebar {
-  width: 256px;
+  width: 272px;
+  flex: 0 0 272px;
   background-color: var(--bg-secondary);
   border-right: 1px solid var(--border-color);
-  padding: 1.5rem;
+  padding: 1.25rem 1.15rem;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -77,30 +78,51 @@ body {
 .sidebar-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding-bottom: 1.5rem;
+  gap: 0.7rem;
+  padding: 0.15rem 0.1rem 1.1rem;
   border-bottom: 2px solid var(--gold);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.15rem;
 }
 
 .logo-icon {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
   border-radius: 50%;
   object-fit: cover;
+  border: 2px solid var(--gold);
+  box-shadow: 0 3px 10px var(--shadow-color);
+  background-color: #FFFFFF;
+}
+
+.app-title-container {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.18rem;
 }
 
 .app-title-container h1 {
-  font-size: 1.15rem;
+  /* Deliberate, balanced wrap: "Hari Kathaamruta" / "Saara" on two neat
+     lines (one line for the shorter Kannada/Telugu titles), never a
+     ragged mid-phrase break. */
+  font-size: 1.06rem;
   font-weight: 700;
   color: var(--accent);
-  line-height: 1.2;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
-.app-title-container span {
-  font-size: 0.75rem;
+.app-title-container .app-subtitle {
+  font-size: 0.62rem;
+  font-weight: 600;
   color: var(--text-secondary);
-  letter-spacing: 1px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .sidebar-scroll {
@@ -133,13 +155,14 @@ body {
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
-  padding: 0.75rem 1rem;
+  padding: 0.62rem 0.85rem;
   border-radius: 8px;
   color: var(--text-primary);
   font-family: var(--font-kn);
   font-size: 0.95rem;
+  line-height: 1.45;
   cursor: pointer;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
   transition: all 0.2s ease;
 }
 
@@ -706,7 +729,9 @@ body {
 @media (max-width: 900px) {
   .sidebar {
     position: fixed;
-    left: -256px;
+    width: min(84vw, 300px);
+    flex-basis: auto;
+    left: -320px;
     top: 0;
     bottom: 0;
     transition: left 0.3s ease;
@@ -801,8 +826,8 @@ body {
 }
 
 .splash-logo {
-  width: 168px;
-  height: 168px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 10px 25px rgba(92, 29, 36, 0.15);
@@ -1064,8 +1089,8 @@ body {
 }
 
 .home-logo {
-  width: 120px;
-  height: 120px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   border: none;
   box-shadow: none;
@@ -1826,12 +1851,35 @@ body {
 
 /* Padding for main content when floating audio player is active */
 .main-content.has-audio-player {
-  padding-bottom: 110px; /* Space for desktop player */
+  padding-bottom: 156px; /* Space for desktop player (controls + attribution) */
 }
 
 @media (max-width: 900px) {
   .main-content.has-audio-player {
-    padding-bottom: 210px; /* Space for mobile bottom nav + mobile player */
+    padding-bottom: 248px; /* Space for mobile bottom nav + mobile player */
+  }
+}
+
+/* Keep anchored / auto-highlighted verses clear of the floating player */
+html {
+  scroll-padding-bottom: 156px;
+}
+
+.shloka-card,
+.preface-card,
+.sandhi-header-block {
+  scroll-margin-bottom: 156px;
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-bottom: 248px;
+  }
+
+  .shloka-card,
+  .preface-card,
+  .sandhi-header-block {
+    scroll-margin-bottom: 248px;
   }
 }
 
